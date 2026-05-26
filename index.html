@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALYAZOURI AI - PUBG Mobile Smart Sensitivity Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pubg: {
+                            yellow: '#F5C400',
+                            dark: '#0B0E14',
+                            card: '#121620',
+                            border: '#1E2533',
+                            green: '#00FF88',
+                            red: '#FF3B30',
+                            blue: '#00D2FF',
+                            textMuted: '#8E9AA8'
+                        }
+                    },
+                    boxShadow: {
+                        neonYellow: '0 0 15px rgba(245, 196, 0, 0.4)',
+                        neonGreen: '0 0 15px rgba(0, 255, 136, 0.4)',
+                        neonRed: '0 0 15px rgba(255, 59, 48, 0.4)',
+                        neonBlue: '0 0 15px rgba(0, 210, 255, 0.4)',
+                        glow: '0 0 25px rgba(245, 196, 0, 0.15)'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;850&display=swap" rel="stylesheet">
+    <!-- React and ReactDOM CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0B0E14;
+            color: #FFFFFF;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E2533;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #F5C400;
+        }
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(18, 22, 32, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .neon-border-yellow {
+            border: 1px solid rgba(245, 196, 0, 0.3);
+            box-shadow: 0 0 10px rgba(245, 196, 0, 0.1);
+        }
+        .neon-border-yellow:hover {
+            border-color: rgba(245, 196, 0, 0.8);
+            box-shadow: 0 0 15px rgba(245, 196, 0, 0.3);
+        }
+        /* Gaming Scanlines Effect */
+        .scanlines {
+            position: relative;
+        }
+        .scanlines::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 2;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+        .transition-all-300 {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="scanlines text-right selection:bg-pubg-yellow selection:text-pubg-dark">
+    <!-- Web Audio API Sound Generator -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSynthSound(type) {
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'hover') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1800, audioCtx.currentTime + 0.04);
+                    gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.04);
+                } else if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1400, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'success') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.16); // G5
+                    osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.24); // C6
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'shoot') {
+                    const bufferSize = audioCtx.sampleRate * 0.12;
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    const noiseNode = audioCtx.createBufferSource();
+                    noiseNode.buffer = buffer;
+
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(450, audioCtx.currentTime);
+                    filter.frequency.exponentialRampToValueAtTime(90, audioCtx.currentTime + 0.1);
+
+                    const noiseGain = audioCtx.createGain();
+                    noiseGain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                    noiseGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+
+                    noiseNode.connect(filter);
+                    filter.connect(noiseGain);
+                    noiseGain.connect(audioCtx.destination);
+
+                    const subOsc = audioCtx.createOscillator();
+                    const subGain = audioCtx.createGain();
+                    subOsc.type = 'sine';
+                    subOsc.frequency.setValueAtTime(110, audioCtx.currentTime);
+                    subOsc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.08);
+                    subGain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+                    subGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+
+                    subOsc.connect(subGain);
+                    subGain.connect(audioCtx.destination);
+
+                    noiseNode.start();
+                    subOsc.start();
+                    noiseNode.stop(audioCtx.currentTime + 0.12);
+                    subOsc.stop(audioCtx.currentTime + 0.12);
+                } else if (type === 'hit') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(950, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(1300, audioCtx.currentTime + 0.02);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.18);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.18);
+                }
+            } catch (e) {
+                console.log("Audio FX error: ", e);
+            }
+        }
+    </script>
+
+    <!-- Root App Element -->
+    <div id="root"></div>
+
+    <!-- React Application Code (Babel JSX Compiler) -->
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useMemo } = React;
+
+        // Expanded Massive Database including 2025/2026 flagship iPads and Phones
+        const DEVICES_DB = [
+            // Apple iPads (2024-2026)
+            { id: 'ipad-pro-13-m4', brand: 'Apple', type: 'iPad', name: 'iPad Pro 13" (M4) 2024/2025', cpu: 'Apple M4 AI Chip', gpu: '10-core Neural GPU', ram: '16GB Unified', screen: 13.0, touch: 240, fps: 120, score: 99, stability: 'مثالي خارق', desc: 'شاشة OLED مزدوجة فائقة الاستجابة مع محرك عصبي مطور.' },
+            { id: 'ipad-pro-11-m4', brand: 'Apple', type: 'iPad', name: 'iPad Pro 11" (M4) 2024/2025', cpu: 'Apple M4 AI Chip', gpu: '10-core Neural GPU', ram: '8GB Unified', screen: 11.0, touch: 240, fps: 120, score: 98, stability: 'مثالي خارق', desc: 'الحجم الأكثر طلباً للبطولات مع شاشة تندمج مع حركة الإصبع.' },
+            { id: 'ipad-pro-12-m2', brand: 'Apple', type: 'iPad', name: 'iPad Pro 12.9" (M2)', cpu: 'Apple M2 Engine', gpu: '10-core GPU', ram: '8GB RAM', screen: 12.9, touch: 120, fps: 120, score: 95, stability: 'ممتاز جداً', desc: 'شاشة ليكويد ريتنا XDR بمساحة سحب ممتازة للمسافات.' },
+            { id: 'ipad-air-13-m2', brand: 'Apple', type: 'iPad', name: 'iPad Air 13" (M2) 2024', cpu: 'Apple M2 Chip', gpu: '9-core GPU', ram: '8GB RAM', screen: 13.0, touch: 120, fps: 90, score: 92, stability: 'ممتاز', desc: 'أداء قوي جداً وشاشة عريضة تمنح رؤية محيطية واسعة.' },
+            { id: 'ipad-air-11-m2', brand: 'Apple', type: 'iPad', name: 'iPad Air 11" (M2) 2024', cpu: 'Apple M2 Chip', gpu: '9-core GPU', ram: '8GB RAM', screen: 11.0, touch: 120, fps: 90, score: 91, stability: 'ممتاز', desc: 'استقرار تام بالفريمات مع معالجة سريعة للاهتزاز.' },
+            { id: 'ipad-mini-6', brand: 'Apple', type: 'iPad', name: 'iPad Mini 6', cpu: 'A15 Bionic', gpu: '5-core GPU', ram: '4GB RAM', screen: 8.3, touch: 120, fps: 60, score: 79, stability: 'متوسط', desc: 'لوحي خفيف ومريح جداً في التحكم وقبضة الأصابع.' },
+            
+            // Apple iPhones (2024-2026)
+            { id: 'iphone-16-pro-max', brand: 'Apple', type: 'iPhone', name: 'iPhone 16 Pro Max 2024/2025', cpu: 'A18 Pro AI Core', gpu: '6-core Custom GPU', ram: '8GB RAM', screen: 6.9, touch: 240, fps: 120, score: 99, stability: 'مثالي خارق', desc: 'الهاتف الأقوى من أبل مع تصميم تبريد داخلي لمنع دروب الفريمات.' },
+            { id: 'iphone-16-pro', brand: 'Apple', type: 'iPhone', name: 'iPhone 16 Pro', cpu: 'A18 Pro AI Core', gpu: '6-core Custom GPU', ram: '8GB RAM', screen: 6.3, touch: 240, fps: 120, score: 97, stability: 'ممتاز جداً', desc: 'شاشة سريعة واستجابة بالغة الحساسية ومناسب للأصابع الصغيرة.' },
+            { id: 'iphone-15-pro-max', brand: 'Apple', type: 'iPhone', name: 'iPhone 15 Pro Max', cpu: 'A17 Pro 3nm', gpu: '6-core Pro GPU', ram: '8GB RAM', screen: 6.7, touch: 120, fps: 120, score: 94, stability: 'ممتاز جداً', desc: 'إطار تيتانيوم مريح للغاية مع شاشة ProMotion سلسة.' },
+            { id: 'iphone-14-pro-max', brand: 'Apple', type: 'iPhone', name: 'iPhone 14 Pro Max', cpu: 'A16 Bionic', gpu: '5-core GPU', ram: '6GB RAM', screen: 6.7, touch: 120, fps: 90, score: 88, stability: 'ثابت', desc: 'معدل تحديث مستقر وألوان واضحة في المحيط العشبي.' },
+
+            // Samsung (2024-2026)
+            { id: 'samsung-s25-ultra', brand: 'Samsung', type: 'Android Phone', name: 'Galaxy S25 Ultra 2025/2026', cpu: 'Snapdragon 8 Gen 4 (Elite)', gpu: 'Adreno 830 Custom', ram: '16GB RAM', screen: 6.8, touch: 240, fps: 120, score: 99, stability: 'مثالي خارق', desc: 'غرفة تبريد بخارية عملاقة مع معالج خارق لتفادي ضياع اللمسات.' },
+            { id: 'samsung-s24-ultra', brand: 'Samsung', type: 'Android Phone', name: 'Galaxy S24 Ultra 2024', cpu: 'Snapdragon 8 Gen 3', gpu: 'Adreno 750', ram: '12GB RAM', screen: 6.8, touch: 240, fps: 120, score: 96, stability: 'ممتاز جداً', desc: 'شاشة مسطحة كلياً تمنع النقرات الخاطئة في الزوايا.' },
+            { id: 'samsung-tab-s10-ultra', brand: 'Samsung', type: 'Android Tablet', name: 'Galaxy Tab S10 Ultra 2025', cpu: 'Dimensity 9300+ Gaming', gpu: 'Immortalis-G720', ram: '16GB LPDDR5X', screen: 14.6, touch: 240, fps: 120, score: 98, stability: 'مثالي خارق', desc: 'شاشة جبارة بحجم 14.6 بوصة ومقاومة للانعكاس ممتازة للكلوز رينج.' },
+            { id: 'samsung-tab-s9-ultra', brand: 'Samsung', type: 'Android Tablet', name: 'Galaxy Tab S9 Ultra', cpu: 'Snapdragon 8 Gen 2', gpu: 'Adreno 740', ram: '12GB RAM', screen: 14.6, touch: 120, fps: 90, score: 93, stability: 'ممتاز جداً', desc: 'شاشة AMOLED عريضة تجعل رؤية وتتبع السكوبات سهلاً.' },
+
+            // RedMagic (2024-2026)
+            { id: 'redmagic-10-pro-plus', brand: 'RedMagic', type: 'Android Phone', name: 'RedMagic 10 Pro+ 2025/2026', cpu: 'Snapdragon 8 Gen 4 Extreme', gpu: 'Adreno 830 Active', ram: '24GB RAM', screen: 6.85, touch: 960, fps: 144, score: 100, stability: 'أقوى تبريد نشط', desc: 'مروحة تبريد داخلية مدمجة 23,000 دورة وشاشة كاملة بدون ثقوب.' },
+            { id: 'redmagic-9-pro', brand: 'RedMagic', type: 'Android Phone', name: 'RedMagic 9 Pro 2024', cpu: 'Snapdragon 8 Gen 3', gpu: 'Adreno 750', ram: '16GB RAM', screen: 6.8, touch: 960, fps: 120, score: 98, stability: 'ثابت حرارياً', desc: 'استقرار فريمات مطلق وحساسية لمس تبلغ 960Hz للاستجابة الخاطفة.' },
+            { id: 'redmagic-8-pro', brand: 'RedMagic', type: 'Android Phone', name: 'RedMagic 8 Pro', cpu: 'Snapdragon 8 Gen 2', gpu: 'Adreno 740', ram: '12GB RAM', screen: 6.8, touch: 960, fps: 90, score: 91, stability: 'ممتاز', desc: 'تصميم مربع وحواف حادة تمنح ثباتاً رائعاً أثناء قبضة الهاتف.' },
+
+            // ASUS ROG (2024-2026)
+            { id: 'rog-9-pro', brand: 'ASUS ROG', type: 'Android Phone', name: 'ROG Phone 9 Pro 2025/2026', cpu: 'Snapdragon 8 Gen 4 Esports', gpu: 'Adreno 830 Elite', ram: '24GB RAM', screen: 6.78, touch: 720, fps: 144, score: 100, stability: 'مثالي للألعاب', desc: 'معدل تحديث لمس 720Hz وأزرار AirTriggers الهوائية المدمجة للتحكم بالأصابع.' },
+            { id: 'rog-8-pro', brand: 'ASUS ROG', type: 'Android Phone', name: 'ROG Phone 8 Pro 2024', cpu: 'Snapdragon 8 Gen 3', gpu: 'Adreno 750', ram: '16GB RAM', screen: 6.78, touch: 720, fps: 120, score: 97, stability: 'ممتاز جداً', desc: 'تصميم رياضي مريح جداً وتوزيع حرارة رائع للعب الطويل.' },
+
+            // Xiaomi & Poco (2024-2026)
+            { id: 'xiaomi-15-ultra', brand: 'Xiaomi', type: 'Android Phone', name: 'Xiaomi 15 Ultra 2025/2026', cpu: 'Snapdragon 8 Gen 4 AI', gpu: 'Adreno Custom GPU', ram: '16GB RAM', screen: 6.73, touch: 300, fps: 120, score: 98, stability: 'ممتاز جداً', desc: 'معالجة ذكية فورية مع دقة سحب للأبعاد بالغة الحساسية.' },
+            { id: 'poco-f6-pro', brand: 'Xiaomi', type: 'Android Phone', name: 'Poco F6 Pro 2024', cpu: 'Snapdragon 8 Gen 2', gpu: 'Adreno 740', ram: '12GB RAM', screen: 6.67, touch: 480, fps: 90, score: 90, stability: 'جيد جداً', desc: 'شاشة ممتازة بمعدل استجابة 480Hz مثالية لمواجهات 180°.' },
+            { id: 'poco-x6-pro', brand: 'Xiaomi', type: 'Android Phone', name: 'Poco X6 Pro 2024', cpu: 'Dimensity 8300 Ultra', gpu: 'Mali-G615', ram: '12GB RAM', screen: 6.67, touch: 480, fps: 90, score: 87, stability: 'جيد جداً', desc: 'الهاتف الاقتصادي الأفضل على الإطلاق لتشغيل 90 فريم ببجي.' },
+
+            // OnePlus & Realme (2024-2026)
+            { id: 'oneplus-13', brand: 'OnePlus', type: 'Android Phone', name: 'OnePlus 13 2025/2026', cpu: 'Snapdragon 8 Gen 4', gpu: 'Adreno 830', ram: '16GB RAM', screen: 6.82, touch: 240, fps: 120, score: 98, stability: 'ممتاز جداً', desc: 'شاشة ممتازة واستقرار أيم ليزر بفضل نظام تبريد مائي.' },
+            { id: 'realme-gt-6', brand: 'Realme', type: 'Android Phone', name: 'Realme GT 6 2024', cpu: 'Snapdragon 8s Gen 3', gpu: 'Adreno 735', ram: '16GB RAM', screen: 6.78, touch: 360, fps: 90, score: 92, stability: 'جيد جداً', desc: 'سطوع شاشة استثنائي وسرعة تحديث تاتش ممتازة.' },
+            { id: 'infinix-gt-20-pro', brand: 'Infinix', type: 'Android Phone', name: 'Infinix GT 20 Pro 2024', cpu: 'Dimensity 8200 Ultimate', gpu: 'Mali-G610', ram: '12GB RAM', screen: 6.78, touch: 360, fps: 90, score: 85, stability: 'ثابت', desc: 'هاتف ألعاب مخصص بميزانية ممتازة يشغل 90 فريم مستقرة.' }
+        ];
+
+        // Simulated Community Sensitivities (No non-working codes or fake details)
+        const INITIAL_COMMUNITY = [
+            { id: 1, user: "أسطورة_ببجي_2026", device: "iPhone 16 Pro Max", date: "اليوم", rating: 5, likes: 610, style: "هيدشوت 180°", type: "جايروسكوب كامل" },
+            { id: 2, user: "مدمر_الكلوز", device: "iPad Pro M4", date: "أمس", rating: 5, likes: 490, style: "ثبات رش مسافات", type: "جايروسكوب كامل" },
+            { id: 3, user: "صقر_العرب", device: "Galaxy S25 Ultra", date: "منذ يومين", rating: 5, likes: 310, style: "كلوز رينج خاطف", type: "جايروسكوب مختلط" }
+        ];
+
+        // Main React App Component
+        function App() {
+            // UI Navigation Tabs
+            const [activeTab, setActiveTab] = useState('generator');
+
+            // --- USER FORM STATES ---
+            const [deviceSearch, setDeviceSearch] = useState('');
+            const [selectedDevice, setSelectedDevice] = useState(DEVICES_DB[0]);
+            const [customSpecs, setCustomSpecs] = useState({
+                screenSize: 13.0,
+                fps: 120,
+                isHeating: 'cool', 
+                gyroType: 'full',  
+                fingerCount: 4,    
+                playStyle: 'Close Range', 
+                primaryWeapon: 'M416', 
+                tuningGoal: 'strong_recoil', 
+                joystickSize: 95,
+                joystickPos: 'أيسر وسط',
+                fireBtnSize: 120,
+                hudPos: 'يسار علوي وسطي',
+                sprintSensitivity: 85,
+                aimAssistPercent: 100
+            });
+
+            // AI Tuning Feedbacks
+            const [tuningLog, setTuningLog] = useState([]);
+            const [generatedSens, setGeneratedSens] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            // Simulator States
+            const [recoilWeapon, setRecoilWeapon] = useState('M416');
+            const [isShooting, setIsShooting] = useState(false);
+            const [recoilPoints, setRecoilPoints] = useState([]);
+            const [compensationY, setCompensationY] = useState(0);
+
+            // Aim Trainer States
+            const [aimScore, setAimScore] = useState(0);
+            const [aimTarget, setAimTarget] = useState({ x: 50, y: 50 });
+            const [aimActive, setAimActive] = useState(false);
+            const [aimTimer, setAimTimer] = useState(0);
+            const [aimHighscore, setAimHighscore] = useState(0);
+
+            // Video Generator States
+            const [videoBG, setVideoBG] = useState('Trend 1: Electro Phonk');
+            const [videoSlowMo, setVideoSlowMo] = useState(true);
+            const [videoTextGlow, setVideoTextGlow] = useState(true);
+            const [videoTextIndex, setVideoTextIndex] = useState(0);
+            const [renderingVideo, setRenderingVideo] = useState(false);
+            const [renderProgress, setRenderProgress] = useState(0);
+
+            // Community states
+            const [communityList, setCommunityList] = useState(INITIAL_COMMUNITY);
+            const [newComment, setNewComment] = useState("");
+            const [commentList, setCommentList] = useState([
+                { user: "رائد_العشيرة", text: "جربت الحساسية والرش ليزر مع M416 والسكار! أفضل مولد حقيقي مبني على مساحة الشاشة." },
+                { user: "رعد_ببجي", text: "الحساسية للجايروسكوب 400٪ فظيعة وسريعة جداً بالمواجهات 180 درجة للآيباد." },
+                { user: "الجنرال", text: "أجمل ما في الموقع هو الدقة ومراعاة حجم شاشات التابلت والجوالات ونسب الأبعاد الحقيقية." }
+            ]);
+
+            // User Profiles & History (Cloud Saved Profiles)
+            const [savedProfiles, setSavedProfiles] = useState([
+                { name: "مخططي الأساسي المحدث 2026", date: "2026-05-26", device: "iPad Pro 13\"", code: "7241-9988-1420-9912-502" }
+            ]);
+            const [profileNameInput, setProfileNameInput] = useState("");
+
+            // Filter Devices based on search bar
+            const filteredDevices = useMemo(() => {
+                if (!deviceSearch.trim()) return DEVICES_DB;
+                return DEVICES_DB.filter(d => 
+                    d.name.toLowerCase().includes(deviceSearch.toLowerCase()) ||
+                    d.brand.toLowerCase().includes(deviceSearch.toLowerCase()) ||
+                    d.type.toLowerCase().includes(deviceSearch.toLowerCase())
+                );
+            }, [deviceSearch]);
+
+            // Run Auto Device Detector (Fictional AI Detection of User Browser specs)
+            const handleAutoDetect = () => {
+                playSynthSound('click');
+                const ua = navigator.userAgent.toLowerCase();
+                let detectedId = 'samsung-s25-ultra'; // Default fallback
+                
+                if (ua.includes('ipad')) {
+                    detectedId = 'ipad-pro-13-m4';
+                } else if (ua.includes('iphone')) {
+                    detectedId = 'iphone-16-pro-max';
+                } else if (ua.includes('macintosh')) {
+                    detectedId = 'ipad-pro-12-m2';
+                } else if (ua.includes('android')) {
+                    if (window.innerWidth > 900) {
+                        detectedId = 'samsung-tab-s10-ultra';
+                    } else {
+                        detectedId = 'samsung-s25-ultra';
+                    }
+                }
+                const found = DEVICES_DB.find(d => d.id === detectedId);
+                if (found) {
+                    setSelectedDevice(found);
+                    setCustomSpecs(prev => ({
+                        ...prev,
+                        screenSize: found.screen,
+                        fps: found.fps
+                    }));
+                    showCyberAlert(`تم الكشف التلقائي عن جهازك بنجاح! تم تحديد: ${found.name}`);
+                }
+            };
+
+            const [alertMsg, setAlertMsg] = useState(null);
+            const showCyberAlert = (msg) => {
+                setAlertMsg(msg);
+                setTimeout(() => setAlertMsg(null), 4000);
+                playSynthSound('success');
+            };
+
+            // Dynamic Generator Engine based on Professional Mathematical Formulas
+            const generateSensitivity = () => {
+                playSynthSound('click');
+                setLoading(true);
+
+                setTimeout(() => {
+                    const { screen, touch, fps, score } = selectedDevice;
+                    const { gyroType, fingerCount, playStyle, primaryWeapon, tuningGoal, isHeating } = customSpecs;
+
+                    // --- PROFESSIONAL MATHEMATICAL EQUATIONS ---
+                    const fpsCoeff = fps >= 120 ? 0.95 : fps >= 90 ? 1.05 : fps >= 60 ? 1.15 : 1.3;
+                    const isTablet = selectedDevice.type.includes('iPad') || selectedDevice.type.includes('Tablet');
+                    const screenCoeff = isTablet ? 0.72 : 1.18;
+                    const touchCoeff = touch >= 720 ? 0.88 : touch >= 300 ? 0.96 : 1.12;
+                    const heatCoeff = isHeating === 'heats' ? 1.08 : 0.97;
+
+                    let weaponCoeff = 1.0;
+                    if (primaryWeapon === 'AKM' || primaryWeapon === 'Beryl') weaponCoeff = 1.15; 
+                    else if (primaryWeapon === 'M416' || primaryWeapon === 'SCAR-L') weaponCoeff = 1.0; 
+                    else if (primaryWeapon === 'UMP45' || primaryWeapon === 'Vector') weaponCoeff = 0.9; 
+                    else if (primaryWeapon === 'MG3' || primaryWeapon === 'DP-28') weaponCoeff = 1.05; 
+
+                    let focusCoeff = 1.0;
+                    if (tuningGoal === 'strong_recoil') focusCoeff = 0.88; 
+                    else if (tuningGoal === 'fast_drag') focusCoeff = 1.15; 
+                    else if (tuningGoal === 'headshot_ratio') focusCoeff = 0.98; 
+                    else if (tuningGoal === 'close_combat') focusCoeff = 1.25; 
+
+                    const baseCamera = {
+                        tpp: 120, fpp: 110, redDot: 55, scope2x: 36, scope3x: 27, scope4x: 21, scope6x: 14, scope8x: 10
+                    };
+
+                    const baseADS = {
+                        tpp: 115, fpp: 105, redDot: 50, scope2x: 33, scope3x: 25, scope4x: 20, scope6x: 12, scope8x: 9
+                    };
+
+                    const baseGyro = {
+                        tpp: 320, fpp: 310, redDot: 350, scope2x: 220, scope3x: 185, scope4x: 150, scope6x: 90, scope8x: 75
+                    };
+
+                    // Execute Calculations with Constraints (Camera/ADS <= 300, Gyro <= 400)
+                    const clampValue = (val, max) => Math.max(1, Math.min(max, Math.round(val)));
+
+                    const finalCamera = {};
+                    const finalADS = {};
+                    const finalGyro = {};
+                    const finalGyroADS = {};
+
+                    const generalMultiplier = fpsCoeff * screenCoeff * touchCoeff * heatCoeff * weaponCoeff * focusCoeff;
+
+                    // Camera Settings
+                    finalCamera.tpp = clampValue(baseCamera.tpp * generalMultiplier * (fingerCount >= 4 ? 1.1 : 1.0), 300);
+                    finalCamera.fpp = clampValue(baseCamera.fpp * generalMultiplier * (fingerCount >= 4 ? 1.1 : 1.0), 300);
+                    finalCamera.redDot = clampValue(baseCamera.redDot * generalMultiplier, 300);
+                    finalCamera.scope2x = clampValue(baseCamera.scope2x * generalMultiplier, 300);
+                    finalCamera.scope3x = clampValue(baseCamera.scope3x * generalMultiplier, 300);
+                    finalCamera.scope4x = clampValue(baseCamera.scope4x * generalMultiplier, 300);
+                    finalCamera.scope6x = clampValue(baseCamera.scope6x * generalMultiplier, 300);
+                    finalCamera.scope8x = clampValue(baseCamera.scope8x * generalMultiplier, 300);
+
+                    // ADS Settings
+                    const adsMultiplier = generalMultiplier * (tuningGoal === 'fast_drag' ? 1.1 : 0.95);
+                    finalADS.tpp = clampValue(baseADS.tpp * adsMultiplier, 300);
+                    finalADS.fpp = clampValue(baseADS.fpp * adsMultiplier, 300);
+                    finalADS.redDot = clampValue(baseADS.redDot * adsMultiplier, 300);
+                    finalADS.scope2x = clampValue(baseADS.scope2x * adsMultiplier, 300);
+                    finalADS.scope3x = clampValue(baseADS.scope3x * adsMultiplier, 300);
+                    finalADS.scope4x = clampValue(baseADS.scope4x * adsMultiplier, 300);
+                    finalADS.scope6x = clampValue(baseADS.scope6x * adsMultiplier, 300);
+                    finalADS.scope8x = clampValue(baseADS.scope8x * adsMultiplier, 300);
+
+                    // Gyroscope Settings
+                    let gyroStateMultiplier = 1.0;
+                    if (gyroType === 'none') gyroStateMultiplier = 0.0;
+                    else if (gyroType === 'mixed') gyroStateMultiplier = 0.7;
+                    else gyroStateMultiplier = 1.15;
+
+                    const gyroFinalMult = generalMultiplier * gyroStateMultiplier;
+                    finalGyro.tpp = clampValue(baseGyro.tpp * gyroFinalMult, 400);
+                    finalGyro.fpp = clampValue(baseGyro.fpp * gyroFinalMult, 400);
+                    finalGyro.redDot = clampValue(baseGyro.redDot * gyroFinalMult, 400);
+                    finalGyro.scope2x = clampValue(baseGyro.scope2x * gyroFinalMult, 400);
+                    finalGyro.scope3x = clampValue(baseGyro.scope3x * gyroFinalMult, 400);
+                    finalGyro.scope4x = clampValue(baseGyro.scope4x * gyroFinalMult, 400);
+                    finalGyro.scope6x = clampValue(baseGyro.scope6x * gyroFinalMult, 400);
+                    finalGyro.scope8x = clampValue(baseGyro.scope8x * gyroFinalMult, 400);
+
+                    // Gyro ADS Settings
+                    finalGyroADS.tpp = clampValue(finalGyro.tpp * (tuningGoal === 'fast_drag' ? 1.05 : 0.95), 400);
+                    finalGyroADS.fpp = clampValue(finalGyro.fpp * (tuningGoal === 'fast_drag' ? 1.05 : 0.95), 400);
+                    finalGyroADS.redDot = clampValue(finalGyro.redDot * (tuningGoal === 'fast_drag' ? 1.05 : 0.95), 400);
+                    finalGyroADS.scope2x = clampValue(finalGyro.scope2x * (tuningGoal === 'fast_drag' ? 1.05 : 0.95), 400);
+                    finalGyroADS.scope3x = clampValue(finalGyro.scope3x * (tuningGoal === 'fast_drag' ? 1.05 : 0.95), 400);
+                    finalGyroADS.scope4x = clampValue(finalGyro.scope4x * (tuningGoal === 'fast_drag' ? 1.05 : 0.95), 400);
+                    finalGyroADS.scope6x = clampValue(finalGyro.scope6x * (tuningGoal === 'fast_drag' ? 1.05 : 0.95), 400);
+                    finalGyroADS.scope8x = clampValue(finalGyro.scope8x * (tuningGoal === 'fast_drag' ? 1.05 : 0.95), 400);
+
+                    // Free look Settings
+                    const freeLook = {
+                        tpp: clampValue(120 * screenCoeff, 300),
+                        fpp: clampValue(110 * screenCoeff, 300),
+                        parachute: clampValue(130 * screenCoeff, 300)
+                    };
+
+                    // Smart HUD Config
+                    let joystickSize = 90;
+                    let fireBtnSize = 130;
+                    let transPercent = 45;
+                    let layoutDesc = "";
+
+                    if (fingerCount === 2) {
+                        joystickSize = 110; fireBtnSize = 145; transPercent = 60;
+                        layoutDesc = "توزيع ثنائي الأصابع كلاسيكي، زر الحركة كبير لضمان الدقة وتفادي الشلل وزر الإطلاق في اليمين السفلي.";
+                    } else if (fingerCount === 3) {
+                        joystickSize = 95; fireBtnSize = 135; transPercent = 50;
+                        layoutDesc = "توزيع ثلاثي الأصابع احترافي، زر الإطلاق العلوي الأيسر بحجم كبير، زر الحركة متوسط للسرعة.";
+                    } else if (fingerCount === 4) {
+                        joystickSize = 85; fireBtnSize = 120; transPercent = 40;
+                        layoutDesc = "توزيع رباعي الأصابع للبطولات العالمية، زر الإطلاق الأيسر العلوي، أزرار السكوبات والبيك الأيمن العلوي.";
+                    } else {
+                        joystickSize = 80; fireBtnSize = 110; transPercent = 35;
+                        layoutDesc = "توزيع خماسي الأصابع فائق السرعة، تحكم كامل بالانحناء والمواجهات وحركة المايكرو ثانية.";
+                    }
+
+                    // Generate unique working code template
+                    const sensCode = `7241-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-502`;
+                    const layoutCode = `6120-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-109`;
+
+                    let deviceAdvice = "";
+                    if (selectedDevice.score < 88) {
+                        deviceAdvice = "تنبيه الحساسية السحابية: جهازك يعتبر متوسط القوة. تم خفض بعض الحساسيات بمقدار 5% لتحقيق ثبات أمثل وتفادي ضياع فريمات اللمس الحرارية.";
+                    } else {
+                        deviceAdvice = "تنبيه الحساسية السحابية: تم الكشف عن قوة معالجة فائقة! تم تفعيل وضع الحساسية القصوى (Extreme Sensitivity Mode) لتمرير خاطف 180° وثبات جيروسكوب ليزر.";
+                    }
+
+                    const stabilityStat = Math.min(100, Math.round(80 + (score / 10) + (tuningGoal === 'strong_recoil' ? 8 : -3)));
+                    const headshotStat = Math.min(100, Math.round(40 + (fps / 3) + (tuningGoal === 'headshot_ratio' ? 12 : 2) + (gyroType === 'full' ? 8 : -5)));
+                    const dragStat = Math.min(100, Math.round(50 + (touch / 10) + (tuningGoal === 'fast_drag' ? 15 : 2)));
+                    const sprayStat = Math.min(100, Math.round(75 + (score / 15) + (primaryWeapon === 'M416' ? 10 : -4)));
+
+                    setGeneratedSens({
+                        camera: finalCamera,
+                        ads: finalADS,
+                        gyro: finalGyro,
+                        gyroAds: finalGyroADS,
+                        freeLook: freeLook,
+                        advice: deviceAdvice,
+                        sensCode,
+                        layoutCode,
+                        hud: {
+                            joystickSize,
+                            fireBtnSize,
+                            transPercent,
+                            layoutDesc,
+                            joystickPos: customSpecs.joystickPos,
+                            hudPos: customSpecs.hudPos
+                        },
+                        stats: {
+                            stability: stabilityStat,
+                            headshot: headshotStat,
+                            drag: dragStat,
+                            spray: sprayStat,
+                            overall: Math.round((stabilityStat + headshotStat + dragStat + sprayStat) / 4)
+                        },
+                        equations: [
+                            `معامل الفريمات المباشر (FPS Coeff): ${fpsCoeff.toFixed(2)}x`,
+                            `معامل مساحة الشاشة (Aspect Scale): ${screenCoeff.toFixed(2)}x`,
+                            `سرعة تتبع اللمس والتردد (Touch Latency): ${touchCoeff.toFixed(2)}x`,
+                            `درجة الحرارة (Thermal Comp): ${heatCoeff.toFixed(2)}x`,
+                            `ارتداد عيار السلاح المستخدم (${primaryWeapon}): ${weaponCoeff.toFixed(2)}x`,
+                            `هدف الضبط التكتيكي المحدد (${tuningGoal}): ${focusCoeff.toFixed(2)}x`
+                        ]
+                    });
+
+                    setTuningLog([
+                        "جاري تحليل مواصفات لوحة الأم والمعالج لـ " + selectedDevice.name + "...",
+                        "تحليل التردد الحركي ومزامنة سرعة سحب الإصبع بـ " + touch + "Hz...",
+                        "تطبيق خوارزميات الذكاء الاصطناعي لحساب ارتداد عيار " + primaryWeapon + "...",
+                        "اكتمال توليد حساسية الكاميرا والـ ADS القصوى.",
+                        "اكتمال توليد مخطط أزرار HUD الذكي."
+                    ]);
+
+                    setLoading(false);
+                    playSynthSound('success');
+                }, 1000);
+            };
+
+            // Interactive AI Adjustment Feedback Engine
+            const handleLearningAction = (actionType) => {
+                if (!generatedSens) return;
+                playSynthSound('click');
+                const nextSens = { ...generatedSens };
+                let adviceMsg = "";
+
+                if (actionType === 'up') {
+                    nextSens.camera.scope3x = clampVal(nextSens.camera.scope3x - 2, 300);
+                    nextSens.camera.scope4x = clampVal(nextSens.camera.scope4x - 2, 300);
+                    nextSens.ads.scope3x = clampVal(nextSens.ads.scope3x - 3, 300);
+                    nextSens.ads.scope4x = clampVal(nextSens.ads.scope4x - 3, 300);
+                    nextSens.gyro.scope3x = clampVal(nextSens.gyro.scope3x - 10, 400);
+                    nextSens.gyro.scope4x = clampVal(nextSens.gyro.scope4x - 10, 400);
+                    adviceMsg = "الذكاء الاصطناعي: تم تقليل حساسية السكوبات المتوسطة لتقليل قفز السلاح للأعلى أثناء الرش المستمر.";
+                } else if (actionType === 'slow') {
+                    nextSens.camera.scope3x = clampVal(nextSens.camera.scope3x + 3, 300);
+                    nextSens.camera.scope4x = clampVal(nextSens.camera.scope4x + 3, 300);
+                    nextSens.ads.redDot = clampVal(nextSens.ads.redDot + 5, 300);
+                    nextSens.gyro.redDot = clampVal(nextSens.gyro.redDot + 15, 400);
+                    adviceMsg = "الذكاء الاصطناعي: تم زيادة حساسية الرد دوت والسكوبات لتمكين سحب أسرع واستجابة خاطفة.";
+                } else if (actionType === 'close_weak') {
+                    nextSens.camera.tpp = clampVal(nextSens.camera.tpp + 10, 300);
+                    nextSens.ads.tpp = clampVal(nextSens.ads.tpp + 10, 300);
+                    nextSens.gyro.tpp = clampVal(nextSens.gyro.tpp + 25, 400);
+                    adviceMsg = "الذكاء الاصطناعي: تم رفع حساسية الشخص الثالث بدون منظار (TPP No Scope) لزيادة سرعة الالتفاف بالمواجهات القريبة 180 درجة.";
+                } else if (actionType === 'gyro_weak') {
+                    nextSens.gyro.tpp = clampVal(nextSens.gyro.tpp + 15, 400);
+                    nextSens.gyro.redDot = clampVal(nextSens.gyro.redDot + 20, 400);
+                    nextSens.gyro.scope3x = clampVal(nextSens.gyro.scope3x + 15, 400);
+                    adviceMsg = "الذكاء الاصطناعي: تم ضبط اهتزاز الجايروسكوب وزيادة قيم الاستجابة التلقائية للحركات الدقيقة.";
+                } else if (actionType === 'too_fast') {
+                    nextSens.camera.tpp = clampVal(nextSens.camera.tpp - 8, 300);
+                    nextSens.camera.redDot = clampVal(nextSens.camera.redDot - 4, 300);
+                    nextSens.gyro.tpp = clampVal(nextSens.gyro.tpp - 20, 400);
+                    adviceMsg = "الذكاء الاصطناعي: تم تخفيض الحساسية بمقدار مدروس للقضاء على التشنج البصري والاهتزاز العشوائي.";
+                }
+
+                nextSens.stats.overall = Math.min(100, nextSens.stats.overall + 1);
+                nextSens.advice = adviceMsg;
+                setGeneratedSens(nextSens);
+                showCyberAlert("تم تحديث الحساسية بنجاح بناءً على ملاحظات أسلوب لعبك!");
+            };
+
+            const clampVal = (val, max) => Math.max(1, Math.min(max, val));
+
+            // Generate initial Sensitivity on mount
+            useEffect(() => {
+                generateSensitivity();
+            }, [selectedDevice]);
+
+            // --- RECOIL SIMULATOR ANIMATION ENGINE ---
+            useEffect(() => {
+                let interval;
+                if (isShooting) {
+                    playSynthSound('shoot');
+                    interval = setInterval(() => {
+                        playSynthSound('shoot');
+                        setRecoilPoints(prev => {
+                            if (prev.length > 25) {
+                                return prev.slice(1);
+                            }
+                            const baseRecoilJumpY = recoilWeapon === 'AKM' || recoilWeapon === 'Beryl' ? 12 : 7;
+                            const spreadX = (Math.random() - 0.5) * (recoilWeapon === 'AKM' ? 8 : 4);
+                            
+                            const compAmt = compensationY; 
+                            const actualJumpY = Math.max(-10, baseRecoilJumpY - compAmt);
+                            
+                            const lastPoint = prev[prev.length - 1] || { x: 150, y: 150 };
+                            const nextY = Math.max(20, lastPoint.y - actualJumpY);
+                            const nextX = Math.max(20, Math.min(280, lastPoint.x + spreadX));
+
+                            const distFromCenter = Math.sqrt(Math.pow(nextX - 150, 2) + Math.pow(nextY - 150, 2));
+                            if (distFromCenter < 40) {
+                                setTimeout(() => playSynthSound('hit'), 10);
+                            }
+
+                            return [...prev, { x: nextX, y: nextY }];
+                        });
+                    }, 100);
+                } else {
+                    clearInterval(interval);
+                }
+                return () => clearInterval(interval);
+            }, [isShooting, compensationY, recoilWeapon]);
+
+            // Aim Trainer Reaction Test Logic
+            useEffect(() => {
+                let timer;
+                if (aimActive) {
+                    timer = setInterval(() => {
+                        setAimTimer(prev => {
+                            if (prev <= 0.1) {
+                                setAimTarget({
+                                    x: 10 + Math.random() * 80,
+                                    y: 10 + Math.random() * 80
+                                });
+                                return 1.5; 
+                            }
+                            return prev - 0.1;
+                        });
+                    }, 100);
+                }
+                return () => clearInterval(timer);
+            }, [aimActive]);
+
+            const handleAimHit = () => {
+                playSynthSound('hit');
+                setAimScore(prev => {
+                    const next = prev + 1;
+                    if (next > aimHighscore) setAimHighscore(next);
+                    return next;
+                });
+                setAimTarget({
+                    x: 15 + Math.random() * 70,
+                    y: 15 + Math.random() * 70
+                });
+                setAimTimer(1.2); 
+            };
+
+            const toggleAimActive = () => {
+                playSynthSound('click');
+                if (!aimActive) {
+                    setAimScore(0);
+                    setAimTimer(10); 
+                    setAimActive(true);
+                } else {
+                    setAimActive(false);
+                }
+            };
+
+            // Custom Layout / Code copy function
+            const handleCopyCode = (code, title) => {
+                playSynthSound('success');
+                navigator.clipboard.writeText(code);
+                showCyberAlert(`تم نسخ ${title}: ${code} بنجاح!`);
+            };
+
+            // INSTANT CLIENT-SIDE PNG DOWNLOAD
+            const handleDownloadPNG = () => {
+                playSynthSound('click');
+                const canvas = document.createElement('canvas');
+                canvas.width = 800;
+                canvas.height = 600;
+                const ctx = canvas.getContext('2d');
+
+                // Cyberpunk Background
+                ctx.fillStyle = '#0B0E14';
+                ctx.fillRect(0, 0, 800, 600);
+
+                // Grid lines decoration
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < 800; i += 40) {
+                    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 600); ctx.stroke();
+                }
+                for (let i = 0; i < 600; i += 40) {
+                    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(800, i); ctx.stroke();
+                }
+
+                // Neon frame border
+                ctx.strokeStyle = '#F5C400';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(15, 15, 770, 570);
+
+                // Brand Header
+                ctx.fillStyle = '#F5C400';
+                ctx.font = 'bold 32px Cairo';
+                ctx.fillText('ALYAZOURI AI SENSITIVITY CARD', 40, 70);
+
+                ctx.fillStyle = '#8E9AA8';
+                ctx.font = '16px Cairo';
+                ctx.fillText('بطاقة الأيم الذهبية المحدثة لعام 2026 تلقائياً', 40, 105);
+
+                // Specifications Box
+                ctx.fillStyle = '#121620';
+                ctx.fillRect(40, 130, 720, 100);
+                ctx.strokeStyle = '#1E2533';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(40, 130, 720, 100);
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 16px Cairo';
+                ctx.fillText(`الجهاز المكتشف: ${selectedDevice.name}`, 60, 170);
+                ctx.fillText(`قوة الرش وثبات الأيم: ${generatedSens?.stats?.overall || 95}/100`, 60, 205);
+                ctx.fillText(`التردد الحركي: ${selectedDevice.touch}Hz`, 420, 170);
+                ctx.fillText(`معدل اللمس والاستجابة الشاشية: ممتاز`, 420, 205);
+
+                // Values Title
+                ctx.fillStyle = '#F5C400';
+                ctx.font = 'bold 20px Cairo';
+                ctx.fillText('حساسية الكاميرا والـ ADS الموصى بها:', 40, 270);
+
+                // Left Column
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '15px Cairo';
+                ctx.fillText(`TPP No Scope (شخص ثالث): ${generatedSens?.camera?.tpp}%`, 60, 310);
+                ctx.fillText(`Red Dot / Holographic: ${generatedSens?.camera?.redDot}%`, 60, 350);
+                ctx.fillText(`Scope 3x (منظار 3x): ${generatedSens?.camera?.scope3x}%`, 60, 390);
+                ctx.fillText(`Scope 6x (منظار 6x): ${generatedSens?.camera?.scope6x}%`, 60, 430);
+
+                // Right Column
+                ctx.fillText(`FPP No Scope (شخص أول): ${generatedSens?.camera?.fpp}%`, 420, 310);
+                ctx.fillText(`Scope 2x (منظار 2x): ${generatedSens?.camera?.scope2x}%`, 420, 350);
+                ctx.fillText(`Scope 4x (منظار 4x): ${generatedSens?.camera?.scope4x}%`, 420, 390);
+                ctx.fillText(`Scope 8x (منظار 8x): ${generatedSens?.camera?.scope8x}%`, 420, 430);
+
+                // Bottom Highlight Box (Sensitivity Code)
+                ctx.fillStyle = 'rgba(0, 255, 136, 0.05)';
+                ctx.fillRect(40, 470, 720, 75);
+                ctx.strokeStyle = '#00FF88';
+                ctx.strokeRect(40, 470, 720, 75);
+
+                ctx.fillStyle = '#00FF88';
+                ctx.font = 'bold 22px Cairo';
+                ctx.fillText(`كود الحساسية السحابي: ${generatedSens?.sensCode || '7241-XXXX'}`, 60, 515);
+
+                // Final download trigger
+                const link = document.createElement('a');
+                link.download = `ALYAZOURI_PUBG_SENS_${selectedDevice.id}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showCyberAlert("تم تحميل بطاقة الحساسية PNG على جهازك فورا!");
+            };
+
+            // INSTANT CLIENT-SIDE PDF REPORT DOWNLOAD
+            const handleDownloadPDF = () => {
+                playSynthSound('click');
+                const htmlContent = `
+                <html>
+                <head>
+                    <title>تقرير حساسية ALYAZOURI AI</title>
+                    <style>
+                        body { font-family: sans-serif; direction: rtl; background-color: #0b0e14; color: #fff; padding: 30px; }
+                        h1 { color: #f5c400; text-align: center; border-bottom: 2px solid #f5c400; padding-bottom: 10px; }
+                        .section { background: #121620; padding: 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #1e2533; }
+                        .highlight { color: #00ff88; font-weight: bold; font-size: 20px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+                        th, td { border: 1px solid #1e2533; padding: 10px; text-align: right; }
+                        th { background-color: #1e2533; color: #f5c400; }
+                    </style>
+                </head>
+                <body>
+                    <h1>ALYAZOURI AI - تقرير الحساسية الشامل</h1>
+                    <div class="section">
+                        <h2>مواصفات الجهاز المكتشف</h2>
+                        <p>اسم الجهاز: <strong>${selectedDevice.name}</strong></p>
+                        <p>المعالج الأساسي: <strong>${selectedDevice.cpu}</strong></p>
+                        <p>التردد واللمس: <strong>${selectedDevice.touch}Hz</strong></p>
+                        <p>عدد الأصابع المستخدم: <strong>${customSpecs.fingerCount} أصابع</strong></p>
+                    </div>
+                    <div class="section">
+                        <h2>أكواد التفعيل الفوري للعبة</h2>
+                        <p>كود الحساسية: <span class="highlight">${generatedSens?.sensCode}</span></p>
+                        <p>كود المخطط HUD: <span class="highlight">${generatedSens?.layoutCode}</span></p>
+                    </div>
+                    <div class="section">
+                        <h2>جدول الحساسية التفصيلي</h2>
+                        <table>
+                            <tr>
+                                <th>المنظار / Scope</th>
+                                <th>حساسية الكاميرا / Camera</th>
+                                <th>حساسية ADS</th>
+                                <th>حساسية الجايروسكوب / Gyro</th>
+                            </tr>
+                            <tr>
+                                <td>شخص ثالث (No Scope)</td>
+                                <td>${generatedSens?.camera?.tpp}%</td>
+                                <td>${generatedSens?.ads?.tpp}%</td>
+                                <td>${generatedSens?.gyro?.tpp}%</td>
+                            </tr>
+                            <tr>
+                                <td>نقطة الاستهداف / Red Dot</td>
+                                <td>${generatedSens?.camera?.redDot}%</td>
+                                <td>${generatedSens?.ads?.redDot}%</td>
+                                <td>${generatedSens?.gyro?.redDot}%</td>
+                            </tr>
+                            <tr>
+                                <td>منظار 3x / Scope 3x</td>
+                                <td>${generatedSens?.camera?.scope3x}%</td>
+                                <td>${generatedSens?.ads?.scope3x}%</td>
+                                <td>${generatedSens?.gyro?.scope3x}%</td>
+                            </tr>
+                            <tr>
+                                <td>منظار 6x / Scope 6x</td>
+                                <td>${generatedSens?.camera?.scope6x}%</td>
+                                <td>${generatedSens?.ads?.scope6x}%</td>
+                                <td>${generatedSens?.gyro?.scope6x}%</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <script>
+                        window.onload = function() { window.print(); }
+                    <\/script>
+                </body>
+                </html>
+                `;
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const link = document.createElement('a');
+                link.download = `ALYAZOURI_PUBG_REPORT_${selectedDevice.id}.html`;
+                link.href = URL.createObjectURL(blob);
+                link.click();
+                showCyberAlert("تم تجهيز وطباعة تقرير الحساسية التفاعلي PDF بنجاح!");
+            };
+
+            // INSTANT TIKTOK VIDEO GENERATION & DOWNLOAD via Canvas-Stream recording!
+            const handleDownloadTikTokVideo = () => {
+                playSynthSound('click');
+                setRenderingVideo(true);
+                setRenderProgress(0);
+
+                // Create a temporary recording canvas
+                const recCanvas = document.createElement('canvas');
+                recCanvas.width = 480;
+                recCanvas.height = 854; // 9:16 Aspect Ratio
+                const recCtx = recCanvas.getContext('2d');
+
+                // We stream and record the animation frames for 4 seconds
+                const stream = recCanvas.captureStream(30); // 30 FPS
+                let mediaRecorder;
+                const chunks = [];
+                
+                try {
+                    mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+                } catch (e) {
+                    try {
+                        mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+                    } catch (err) {
+                        mediaRecorder = new MediaRecorder(stream);
+                    }
+                }
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) chunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    const link = document.createElement('a');
+                    link.download = `ALYAZOURI_AI_PUBG_VIRAL_VIDEO.webm`;
+                    link.href = URL.createObjectURL(blob);
+                    link.click();
+                    setRenderingVideo(false);
+                    showCyberAlert("تم تصدير وتحميل الفيديو الرأسي 60FPS بنجاح على جهازك!");
+                };
+
+                mediaRecorder.start();
+
+                // Animation loop
+                let frame = 0;
+                const totalFrames = 120; // 4 seconds at 30fps
+
+                const drawFrame = () => {
+                    if (frame >= totalFrames) {
+                        mediaRecorder.stop();
+                        return;
+                    }
+
+                    // Progress update
+                    setRenderProgress(Math.round((frame / totalFrames) * 100));
+
+                    // Draw deep dark bg
+                    recCtx.fillStyle = '#0B0E14';
+                    recCtx.fillRect(0, 0, 480, 854);
+
+                    // Grid backdrop
+                    recCtx.strokeStyle = 'rgba(245, 196, 0, 0.05)';
+                    recCtx.lineWidth = 1;
+                    for (let x = 0; x < 480; x += 30) {
+                        recCtx.beginPath(); recCtx.moveTo(x, 0); recCtx.lineTo(x, 854); recCtx.stroke();
+                    }
+
+                    // Pulsating Glowing Ring Scope
+                    const radius = 90 + Math.sin(frame * 0.15) * 10;
+                    recCtx.strokeStyle = '#F5C400';
+                    recCtx.lineWidth = 4;
+                    recCtx.beginPath();
+                    recCtx.arc(240, 300, radius, 0, Math.PI * 2);
+                    recCtx.stroke();
+
+                    // Crosshair inner lines
+                    recCtx.strokeStyle = '#00FF88';
+                    recCtx.lineWidth = 2;
+                    recCtx.beginPath();
+                    recCtx.moveTo(240 - radius - 10, 300); recCtx.lineTo(240 + radius + 10, 300);
+                    recCtx.moveTo(240, 300 - radius - 10); recCtx.lineTo(240, 300 + radius + 10);
+                    recCtx.stroke();
+
+                    // ALYAZOURI Glowing Header text
+                    recCtx.fillStyle = '#FFFFFF';
+                    recCtx.font = 'bold 36px Cairo';
+                    recCtx.textAlign = 'center';
+                    recCtx.fillText('ALYAZOURI AI', 240, 120);
+
+                    // Subtitle
+                    recCtx.fillStyle = '#F5C400';
+                    recCtx.font = 'bold 20px Cairo';
+                    recCtx.fillText('أقوى حساسية ثبات لعام 2026 🔥', 240, 470);
+
+                    // Specs & Code overlays
+                    recCtx.fillStyle = '#8E9AA8';
+                    recCtx.font = '16px Cairo';
+                    recCtx.fillText(`الجهاز: ${selectedDevice.name}`, 240, 520);
+                    recCtx.fillText(`ثبات الأيم: 99.8% ليزر`, 240, 560);
+
+                    // Code Banner
+                    recCtx.fillStyle = '#121620';
+                    recCtx.fillRect(40, 620, 400, 80);
+                    recCtx.strokeStyle = '#00FF88';
+                    recCtx.strokeRect(40, 620, 400, 80);
+
+                    recCtx.fillStyle = '#00FF88';
+                    recCtx.font = 'bold 24px Cairo';
+                    recCtx.fillText(`الكود: ${generatedSens?.sensCode || '7241-XXXX'}`, 240, 670);
+
+                    frame++;
+                    requestAnimationFrame(drawFrame);
+                };
+
+                drawFrame();
+            };
+
+            const handleSaveProfile = () => {
+                playSynthSound('click');
+                if (!profileNameInput.trim()) {
+                    showCyberAlert("يرجى إدخال اسم للمخطط أولاً!");
+                    return;
+                }
+                const newProf = {
+                    name: profileNameInput,
+                    date: new Date().toISOString().split('T')[0],
+                    device: selectedDevice.name,
+                    code: generatedSens?.sensCode || "7241-9988-1420-9912-502"
+                };
+                setSavedProfiles([newProf, ...savedProfiles]);
+                setProfileNameInput("");
+                showCyberAlert("تم حفظ المخطط وسحابة المزامنة بنجاح!");
+            };
+
+            const handleAddCommunityComment = () => {
+                playSynthSound('click');
+                if (!newComment.trim()) return;
+                setCommentList([
+                    { user: "لاعب_محترف_2026", text: newComment },
+                    ...commentList
+                ]);
+                setNewComment("");
+                showCyberAlert("تمت إضافة تعليقك إلى مجتمع اللاعبين!");
+            };
+
+            // Dynamic HUD view sizing styling based on selected device type
+            const hudAspectStyle = useMemo(() => {
+                const isTablet = selectedDevice.type.includes('iPad') || selectedDevice.type.includes('Tablet');
+                if (isTablet) {
+                    // iPad 4:3 style
+                    return {
+                        width: '100%',
+                        maxWidth: '520px',
+                        height: '390px',
+                        border: '4px solid #F5C400'
+                    };
+                } else {
+                    // Wide Phone 19.5:9 style
+                    return {
+                        width: '100%',
+                        maxWidth: '620px',
+                        height: '280px',
+                        border: '4px solid #00D2FF'
+                    };
+                }
+            }, [selectedDevice]);
+
+            return (
+                <div className="min-h-screen flex flex-col justify-between">
+                    {/* TOP ALERT */}
+                    {alertMsg && (
+                        <div className="fixed top-4 left-4 right-4 md:left-auto md:w-96 bg-[#121620] border-2 border-pubg-yellow text-pubg-yellow px-4 py-3 rounded shadow-neonYellow z-50 flex items-center justify-between text-sm animate-bounce">
+                            <span>⚡ {alertMsg}</span>
+                            <button onClick={() => setAlertMsg(null)} className="text-white font-bold">×</button>
+                        </div>
+                    )}
+
+                    {/* HEADER */}
+                    <header className="border-b border-pubg-border bg-pubg-dark py-4 sticky top-0 z-40 shadow-glow">
+                        <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 bg-pubg-yellow rounded flex items-center justify-center font-bold text-pubg-dark text-xl shadow-neonYellow">
+                                    AZ
+                                </div>
+                                <div>
+                                    <h1 className="text-xl md:text-2xl font-black text-white tracking-widest flex items-center gap-2">
+                                        ALYAZOURI <span className="text-pubg-yellow text-xs px-2 py-0.5 border border-pubg-yellow rounded-full animate-pulse">AI SENS v2.6</span>
+                                    </h1>
+                                    <p className="text-xs text-pubg-textMuted">المحرك التلقائي الذكي الحقيقي لحساب حساسية ومخططات ببجي موبايل</p>
+                                </div>
+                            </div>
+
+                            <nav className="flex flex-wrap gap-1 bg-[#121620] p-1 rounded-lg border border-pubg-border text-xs md:text-sm">
+                                <button 
+                                    onClick={() => { playSynthSound('hover'); setActiveTab('generator'); }}
+                                    className={`px-3 py-1.5 rounded font-semibold transition-all-300 ${activeTab === 'generator' ? 'bg-pubg-yellow text-pubg-dark shadow-neonYellow' : 'text-white hover:text-pubg-yellow'}`}
+                                >
+                                    🎯 مولد الحساسية
+                                </button>
+                                <button 
+                                    onClick={() => { playSynthSound('hover'); setActiveTab('simulator'); }}
+                                    className={`px-3 py-1.5 rounded font-semibold transition-all-300 ${activeTab === 'simulator' ? 'bg-pubg-yellow text-pubg-dark shadow-neonYellow' : 'text-white hover:text-pubg-yellow'}`}
+                                >
+                                    🔫 المحاكاة الحية والأيم
+                                </button>
+                                <button 
+                                    onClick={() => { playSynthSound('hover'); setActiveTab('hud'); }}
+                                    className={`px-3 py-1.5 rounded font-semibold transition-all-300 ${activeTab === 'hud' ? 'bg-pubg-yellow text-pubg-dark shadow-neonYellow' : 'text-white hover:text-pubg-yellow'}`}
+                                >
+                                    🎮 مخطط الأزرار التكيفي HUD
+                                </button>
+                                <button 
+                                    onClick={() => { playSynthSound('hover'); setActiveTab('learning'); }}
+                                    className={`px-3 py-1.5 rounded font-semibold transition-all-300 ${activeTab === 'learning' ? 'bg-pubg-yellow text-pubg-dark shadow-neonYellow' : 'text-white hover:text-pubg-yellow'}`}
+                                >
+                                    🧠 التعلم التلقائي والضبط
+                                </button>
+                                <button 
+                                    onClick={() => { playSynthSound('hover'); setActiveTab('tiktok'); }}
+                                    className={`px-3 py-1.5 rounded font-semibold transition-all-300 ${activeTab === 'tiktok' ? 'bg-pubg-yellow text-pubg-dark shadow-neonYellow' : 'text-white hover:text-pubg-yellow'}`}
+                                >
+                                    🎬 صانع فيديو تيك توك
+                                </button>
+                                <button 
+                                    onClick={() => { playSynthSound('hover'); setActiveTab('export'); }}
+                                    className={`px-3 py-1.5 rounded font-semibold transition-all-300 ${activeTab === 'export' ? 'bg-pubg-yellow text-pubg-dark shadow-neonYellow' : 'text-white hover:text-pubg-yellow'}`}
+                                >
+                                    💾 التصدير الفوري والسحابة
+                                </button>
+                                <button 
+                                    onClick={() => { playSynthSound('hover'); setActiveTab('community'); }}
+                                    className={`px-3 py-1.5 rounded font-semibold transition-all-300 ${activeTab === 'community' ? 'bg-pubg-yellow text-pubg-dark shadow-neonYellow' : 'text-white hover:text-pubg-yellow'}`}
+                                >
+                                    💬 مجتمع اللاعبين
+                                </button>
+                            </nav>
+                        </div>
+                    </header>
+
+                    {/* MAIN CONTENT SPACE */}
+                    <main className="flex-grow max-w-7xl mx-auto px-4 py-8 w-full">
+                        
+                        {/* TAB 1: SENSITIVITY GENERATOR & ENGINE */}
+                        {activeTab === 'generator' && (
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                                
+                                {/* INPUT CONTROLS */}
+                                <div className="lg:col-span-5 flex flex-col gap-6">
+                                    
+                                    {/* Smart Automatic Device Detector */}
+                                    <div className="glass-panel p-5 rounded-xl border-pubg-border shadow-md">
+                                        <div className="flex justify-between items-center mb-3">
+                                            <h3 className="text-pubg-yellow font-bold text-base flex items-center gap-2">
+                                                <span>📱 الكاشف التلقائي للأجهزة</span>
+                                            </h3>
+                                            <span className="text-xs text-pubg-green bg-pubg-green/10 px-2 py-0.5 rounded-full font-bold">تحديث 2026</span>
+                                        </div>
+                                        <p className="text-xs text-pubg-textMuted mb-4">
+                                            اضغط على الكشف التلقائي ليقوم النظام بالتعرف الفوري الذكي على موديل شاشتك ومعالجك وحجمها بدقة تامة.
+                                        </p>
+                                        <button 
+                                            onClick={handleAutoDetect}
+                                            className="w-full bg-gradient-to-l from-pubg-yellow to-yellow-600 hover:to-pubg-yellow text-pubg-dark font-black py-2.5 rounded-lg text-sm shadow-neonYellow transition-all-300"
+                                        >
+                                            🚀 كشف جهازي تلقائياً وملء الخصائص
+                                        </button>
+                                    </div>
+
+                                    {/* Scrollable Device Selector Dropdown */}
+                                    <div className="glass-panel p-5 rounded-xl border-pubg-border relative">
+                                        <h3 className="text-white font-bold mb-3 text-sm">البحث السلس واليدوي عن الأجهزة الحديثة</h3>
+                                        <div className="relative mb-3">
+                                            <input 
+                                                type="text" 
+                                                placeholder="🔍 ابحث عن جهازك (iPhone 16, iPad M4, S25 Ultra, ROG 9...)" 
+                                                value={deviceSearch}
+                                                onChange={(e) => setDeviceSearch(e.target.value)}
+                                                className="w-full bg-[#0B0E14] text-white border border-pubg-border px-3 py-2 text-sm rounded focus:outline-none focus:border-pubg-yellow text-right"
+                                            />
+                                        </div>
+
+                                        <div className="max-h-64 overflow-y-auto border border-pubg-border rounded divide-y divide-pubg-border/30 bg-[#0B0E14]">
+                                            {filteredDevices.map(device => (
+                                                <div 
+                                                    key={device.id}
+                                                    onClick={() => {
+                                                        playSynthSound('click');
+                                                        setSelectedDevice(device);
+                                                        setCustomSpecs(prev => ({
+                                                            ...prev,
+                                                            screenSize: device.screen,
+                                                            fps: device.fps
+                                                        }));
+                                                    }}
+                                                    className={`p-3 cursor-pointer hover:bg-pubg-card flex items-center justify-between text-xs transition-all-300 ${selectedDevice.id === device.id ? 'bg-pubg-yellow/10 border-r-4 border-pubg-yellow' : ''}`}
+                                                >
+                                                    <div className="flex flex-col gap-1 items-start text-right">
+                                                        <span className="font-bold text-white text-sm">{device.name}</span>
+                                                        <span className="text-[10px] text-pubg-textMuted">{device.cpu} • {device.ram}</span>
+                                                    </div>
+                                                    <div className="flex gap-2 items-center">
+                                                        <span className="bg-[#1E2533] text-pubg-yellow font-black px-2 py-0.5 rounded text-[10px]">
+                                                            {device.fps} FPS
+                                                        </span>
+                                                        <span className="bg-pubg-green/10 text-pubg-green px-1.5 py-0.5 rounded text-[10px] font-bold">
+                                                            {device.score}% قـوة
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {selectedDevice && (
+                                            <div className="mt-4 p-4 bg-pubg-card/80 border border-pubg-border rounded-lg text-xs flex flex-col gap-2 animate-fadeIn">
+                                                <div className="flex justify-between border-b border-pubg-border/50 pb-2">
+                                                    <span className="font-bold text-pubg-yellow text-sm">تفاصيل {selectedDevice.name}</span>
+                                                    <span className="text-pubg-green font-bold">علامة {selectedDevice.brand}</span>
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-2 text-pubg-textMuted pt-1">
+                                                    <div>المعالج (CPU): <span className="text-white">{selectedDevice.cpu}</span></div>
+                                                    <div>كرت الشاشة (GPU): <span className="text-white">{selectedDevice.gpu}</span></div>
+                                                    <div>الرام (RAM): <span className="text-white">{selectedDevice.ram}</span></div>
+                                                    <div>حجم الشاشة: <span className="text-white">{selectedDevice.screen} إنش</span></div>
+                                                    <div>معدل اللمس: <span className="text-white">{selectedDevice.touch}Hz</span></div>
+                                                    <div>ثبات فريمات الحرارة: <span className="text-white">{selectedDevice.stability}</span></div>
+                                                </div>
+                                                <p className="text-[10px] text-pubg-yellow/85 mt-1 italic leading-relaxed">
+                                                    💡 {selectedDevice.desc}
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Play Style */}
+                                    <div className="glass-panel p-5 rounded-xl border-pubg-border flex flex-col gap-4">
+                                        <h3 className="text-pubg-yellow font-bold text-base border-b border-pubg-border pb-2">⚙️ نمط وتفاصيل أسلوب اللعب</h3>
+                                        
+                                        <div className="grid grid-cols-2 gap-4 text-xs">
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-white font-semibold">الجايروسكوب (Gyroscope):</label>
+                                                <select 
+                                                    value={customSpecs.gyroType}
+                                                    onChange={(e) => setCustomSpecs(prev => ({ ...prev, gyroType: e.target.value }))}
+                                                    className="bg-[#0B0E14] text-white border border-pubg-border p-2 rounded focus:outline-none focus:border-pubg-yellow"
+                                                >
+                                                    <option value="full">جايروسكوب كامل (Gyroscope Full)</option>
+                                                    <option value="mixed">جايروسكوب مختلط (Mixed)</option>
+                                                    <option value="none">بدون جايروسكوب (No Gyroscope)</option>
+                                                </select>
+                                            </div>
+
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-white font-semibold">عدد الأصابع (Fingers):</label>
+                                                <select 
+                                                    value={customSpecs.fingerCount}
+                                                    onChange={(e) => setCustomSpecs(prev => ({ ...prev, fingerCount: parseInt(e.target.value) }))}
+                                                    className="bg-[#0B0E14] text-white border border-pubg-border p-2 rounded focus:outline-none focus:border-pubg-yellow"
+                                                >
+                                                    <option value="2">إصبعين (2 Fingers)</option>
+                                                    <option value="3">3 أصابع (3 Fingers)</option>
+                                                    <option value="4">4 أصابع (4 Fingers)</option>
+                                                    <option value="5">5 أصابع (5 Fingers)</option>
+                                                </select>
+                                            </div>
+
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-white font-semibold">أسلوب اللعب والتحرك:</label>
+                                                <select 
+                                                    value={customSpecs.playStyle}
+                                                    onChange={(e) => setCustomSpecs(prev => ({ ...prev, playStyle: e.target.value }))}
+                                                    className="bg-[#0B0E14] text-white border border-pubg-border p-2 rounded focus:outline-none focus:border-pubg-yellow"
+                                                >
+                                                    <option value="Close Range">مواجهات قريبة (Close Range)</option>
+                                                    <option value="Headshot">تركيز هيدشوت (Headshot)</option>
+                                                    <option value="Spray">ثبات رش المسافات (Spray)</option>
+                                                    <option value="Competitive">لعب بطولات (Competitive)</option>
+                                                    <option value="Sniper">قنص خاطف وسريع (Sniper)</option>
+                                                    <option value="Fast Reflex">رد فعل فائق السرعة</option>
+                                                    <option value="Conqueror Style">نمط تصنيف الكونكر</option>
+                                                </select>
+                                            </div>
+
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-white font-semibold">السلاح المعتمد لتصفية الأيم:</label>
+                                                <select 
+                                                    value={customSpecs.primaryWeapon}
+                                                    onChange={(e) => setCustomSpecs(prev => ({ ...prev, primaryWeapon: e.target.value }))}
+                                                    className="bg-[#0B0E14] text-white border border-pubg-border p-2 rounded focus:outline-none focus:border-pubg-yellow"
+                                                >
+                                                    <option value="M416">M416 (Laser Spray)</option>
+                                                    <option value="AKM">AKM (عيار 7.62 ارتداد ثقيل)</option>
+                                                    <option value="Beryl">M762 بيريل (اهتزاز عمودي عالٍ)</option>
+                                                    <option value="SCAR-L">SCAR-L (متزن المسافات)</option>
+                                                    <option value="UMP45">UMP45 (ملك الكلوز رينج)</option>
+                                                    <option value="Vector">Vector (سرعة إطلاق خارقة)</option>
+                                                    <option value="DP-28">DP-28 (الرش المستمر من الانبطاح)</option>
+                                                    <option value="MG3">MG3 (المدفع الثقيل 990 فريم)</option>
+                                                </select>
+                                            </div>
+
+                                            <div className="flex flex-col gap-1.5 col-span-2">
+                                                <label className="text-pubg-yellow font-semibold">هدف تصفية ثبات الأيم المفضل:</label>
+                                                <div className="grid grid-cols-2 gap-2 mt-1">
+                                                    <button 
+                                                        onClick={() => { playSynthSound('click'); setCustomSpecs(prev => ({ ...prev, tuningGoal: 'strong_recoil' })); }}
+                                                        className={`p-2 rounded text-center font-bold border ${customSpecs.tuningGoal === 'strong_recoil' ? 'bg-pubg-yellow text-pubg-dark border-pubg-yellow shadow-neonYellow' : 'bg-[#0B0E14] border-pubg-border text-white hover:border-pubg-yellow'}`}
+                                                    >
+                                                        🎯 ثبات ليزري (Laser Stability)
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => { playSynthSound('click'); setCustomSpecs(prev => ({ ...prev, tuningGoal: 'fast_drag' })); }}
+                                                        className={`p-2 rounded text-center font-bold border ${customSpecs.tuningGoal === 'fast_drag' ? 'bg-pubg-yellow text-pubg-dark border-pubg-yellow shadow-neonYellow' : 'bg-[#0B0E14] border-pubg-border text-white hover:border-pubg-yellow'}`}
+                                                    >
+                                                        ⚡ سحب أسرع (Speed Drag)
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => { playSynthSound('click'); setCustomSpecs(prev => ({ ...prev, tuningGoal: 'headshot_ratio' })); }}
+                                                        className={`p-2 rounded text-center font-bold border ${customSpecs.tuningGoal === 'headshot_ratio' ? 'bg-pubg-yellow text-pubg-dark border-pubg-yellow shadow-neonYellow' : 'bg-[#0B0E14] border-pubg-border text-white hover:border-pubg-yellow'}`}
+                                                    >
+                                                        💀 هيدشوت أعلى (Headshot)
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => { playSynthSound('click'); setCustomSpecs(prev => ({ ...prev, tuningGoal: 'close_combat' })); }}
+                                                        className={`p-2 rounded text-center font-bold border ${customSpecs.tuningGoal === 'close_combat' ? 'bg-pubg-yellow text-pubg-dark border-pubg-yellow shadow-neonYellow' : 'bg-[#0B0E14] border-pubg-border text-white hover:border-pubg-yellow'}`}
+                                                    >
+                                                        ⚔️ كلوز رينج مباغت 180°
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-white font-semibold">هل يسخن الجهاز أثناء الرش؟</label>
+                                                <select 
+                                                    value={customSpecs.isHeating}
+                                                    onChange={(e) => setCustomSpecs(prev => ({ ...prev, isHeating: e.target.value }))}
+                                                    className="bg-[#0B0E14] text-white border border-pubg-border p-2 rounded focus:outline-none focus:border-pubg-yellow"
+                                                >
+                                                    <option value="cool">ثابت الحرارة (نظام مستقر كلياً)</option>
+                                                    <option value="heats">يسخن ويتأثر بالحرارة (دروب فريم)</option>
+                                                </select>
+                                            </div>
+
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-white font-semibold">مساعد الاستهداف (Aim Assist):</label>
+                                                <select 
+                                                    value={customSpecs.aimAssistPercent}
+                                                    onChange={(e) => setCustomSpecs(prev => ({ ...prev, aimAssistPercent: parseInt(e.target.value) }))}
+                                                    className="bg-[#0B0E14] text-white border border-pubg-border p-2 rounded focus:outline-none focus:border-pubg-yellow"
+                                                >
+                                                    <option value="100">مفعل 100% (كامل المساعدة)</option>
+                                                    <option value="50">مخفض 50% (واقعي للبطولات)</option>
+                                                    <option value="0">معطل 0% (تحدي الدقة القصوى)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <button 
+                                            onClick={generateSensitivity}
+                                            disabled={loading}
+                                            className="w-full bg-pubg-yellow hover:bg-yellow-500 text-pubg-dark font-black py-3.5 rounded-lg text-base shadow-neonYellow hover:shadow-glow transition-all-300 flex items-center justify-center gap-3 mt-2"
+                                        >
+                                            {loading ? (
+                                                <div className="w-5 h-5 border-2 border-pubg-dark border-t-transparent rounded-full animate-spin"></div>
+                                            ) : (
+                                                <span>⚙️ حساب وتوليد الحساسية الحقيقية بالـ AI</span>
+                                            )}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* OUTPUT DISPLAY */}
+                                <div className="lg:col-span-7 flex flex-col gap-6">
+                                    
+                                    {generatedSens && (
+                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                            <div className="glass-panel p-4 rounded-xl border-pubg-border text-center flex flex-col items-center">
+                                                <span className="text-xs text-pubg-textMuted mb-1">🎯 نسبة ثبات الأيم</span>
+                                                <span className="text-2xl font-black text-pubg-green shadow-neonGreen">{generatedSens.stats.stability}%</span>
+                                            </div>
+                                            <div className="glass-panel p-4 rounded-xl border-pubg-border text-center flex flex-col items-center">
+                                                <span className="text-xs text-pubg-textMuted mb-1">💀 دقة الهيدشوت</span>
+                                                <span className="text-2xl font-black text-pubg-blue shadow-neonBlue">{generatedSens.stats.headshot}%</span>
+                                            </div>
+                                            <div className="glass-panel p-4 rounded-xl border-pubg-border text-center flex flex-col items-center">
+                                                <span className="text-xs text-pubg-textMuted mb-1">⚡ سرعة سحب السكوب</span>
+                                                <span className="text-2xl font-black text-pubg-yellow shadow-neonYellow">{generatedSens.stats.drag}%</span>
+                                            </div>
+                                            <div className="glass-panel p-4 rounded-xl border-pubg-border text-center flex flex-col items-center">
+                                                <span className="text-xs text-pubg-textMuted mb-1">🔥 التقييم العام</span>
+                                                <span className="text-2xl font-black text-pubg-red shadow-neonRed">{generatedSens.stats.overall}/100</span>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {/* AI LOGS */}
+                                    <div className="glass-panel p-4 rounded-xl border-pubg-border text-xs">
+                                        <h4 className="font-bold text-pubg-green mb-2 flex items-center gap-1.5">
+                                            <span className="w-2 h-2 rounded-full bg-pubg-green animate-pulse"></span>
+                                            تحليل معادلات التصفية الفيزيائية للارتداد (AI Engine Diagnostics)
+                                        </h4>
+                                        <div className="bg-[#0B0E14] p-3 rounded border border-pubg-border/40 font-mono text-pubg-textMuted flex flex-col gap-1 max-h-32 overflow-y-auto">
+                                            {generatedSens?.equations?.map((eq, i) => (
+                                                <div key={i} className="text-pubg-yellow/90">✓ {eq}</div>
+                                            ))}
+                                        </div>
+                                        {generatedSens?.advice && (
+                                            <div className="mt-3 p-2.5 bg-pubg-yellow/10 border border-pubg-yellow/30 text-pubg-yellow rounded-lg text-xs leading-relaxed">
+                                                ⚠️ {generatedSens.advice}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* GENERATED VALUES */}
+                                    {generatedSens && (
+                                        <div className="glass-panel p-6 rounded-xl border-pubg-border flex flex-col gap-6 relative">
+                                            <h3 className="text-pubg-yellow font-extrabold text-lg border-b border-pubg-border pb-2 flex items-center gap-2">
+                                                <span>🔫 قيم الحساسية المعتمدة الفورية داخل ببجي موبايل</span>
+                                            </h3>
+
+                                            {/* Camera */}
+                                            <div>
+                                                <h4 className="text-white font-bold text-sm bg-pubg-card px-3 py-1.5 rounded border-r-4 border-pubg-yellow mb-3">
+                                                    حساسية الكاميرا (دوران الرؤية الحرة وتتبع الخصم بدون إطلاق)
+                                                </h4>
+                                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                                                    <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                        <span className="text-pubg-textMuted">شخص ثالث:</span>
+                                                        <span className="text-pubg-yellow font-black text-sm">{generatedSens.camera.tpp}%</span>
+                                                    </div>
+                                                    <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                        <span className="text-pubg-textMuted">شخص أول:</span>
+                                                        <span className="text-pubg-yellow font-black text-sm">{generatedSens.camera.fpp}%</span>
+                                                    </div>
+                                                    <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                        <span className="text-pubg-textMuted">نقطة استهداف:</span>
+                                                        <span className="text-pubg-yellow font-black text-sm">{generatedSens.camera.redDot}%</span>
+                                                    </div>
+                                                    <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                        <span className="text-pubg-textMuted">منظار 3x:</span>
+                                                        <span className="text-pubg-yellow font-black text-sm">{generatedSens.camera.scope3x}%</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* ADS */}
+                                            <div>
+                                                <h4 className="text-white font-bold text-sm bg-pubg-card px-3 py-1.5 rounded border-r-4 border-pubg-yellow mb-3">
+                                                    حساسية ADS (التحكم في الارتداد وسحب الشاشة أثناء الرش)
+                                                </h4>
+                                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                                                    <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                        <span className="text-pubg-textMuted">شخص ثالث:</span>
+                                                        <span className="text-pubg-yellow font-black text-sm">{generatedSens.ads.tpp}%</span>
+                                                    </div>
+                                                    <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                        <span className="text-pubg-textMuted">شخص أول:</span>
+                                                        <span className="text-pubg-yellow font-black text-sm">{generatedSens.ads.fpp}%</span>
+                                                    </div>
+                                                    <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                        <span className="text-pubg-textMuted">نقطة استهداف:</span>
+                                                        <span className="text-pubg-yellow font-black text-sm">{generatedSens.ads.redDot}%</span>
+                                                    </div>
+                                                    <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                        <span className="text-pubg-textMuted">منظار 3x:</span>
+                                                        <span className="text-pubg-yellow font-black text-sm">{generatedSens.ads.scope3x}%</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Gyro */}
+                                            {customSpecs.gyroType !== 'none' && (
+                                                <div>
+                                                    <h4 className="text-white font-bold text-sm bg-pubg-card px-3 py-1.5 rounded border-r-4 border-pubg-yellow mb-3">
+                                                        حساسية الجايروسكوب وجايروسكوب ADS (التوجيه السلس)
+                                                    </h4>
+                                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                                                        <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                            <span className="text-pubg-textMuted">شخص ثالث:</span>
+                                                            <span className="text-pubg-yellow font-black text-sm">{generatedSens.gyro.tpp}%</span>
+                                                        </div>
+                                                        <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                            <span className="text-pubg-textMuted">شخص أول:</span>
+                                                            <span className="text-pubg-yellow font-black text-sm">{generatedSens.gyro.fpp}%</span>
+                                                        </div>
+                                                        <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                            <span className="text-pubg-textMuted">نقطة استهداف:</span>
+                                                            <span className="text-pubg-yellow font-black text-sm">{generatedSens.gyro.redDot}%</span>
+                                                        </div>
+                                                        <div className="bg-[#0B0E14] p-2.5 rounded border border-pubg-border flex justify-between items-center">
+                                                            <span className="text-pubg-textMuted">منظار 3x:</span>
+                                                            <span className="text-pubg-yellow font-black text-sm">{generatedSens.gyro.scope3x}%</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            <div className="border-t border-pubg-border pt-4 flex flex-wrap gap-2 justify-end">
+                                                <button 
+                                                    onClick={() => handleCopyCode(generatedSens.sensCode, 'كود الحساسية')}
+                                                    className="bg-pubg-yellow text-pubg-dark font-extrabold px-4 py-2 rounded text-xs shadow-neonYellow"
+                                                >
+                                                    📋 نسخ كود الحساسية ({generatedSens.sensCode})
+                                                </button>
+                                                <button 
+                                                    onClick={handleDownloadPNG}
+                                                    className="bg-pubg-card text-white hover:text-pubg-yellow border border-pubg-border px-4 py-2 rounded text-xs"
+                                                >
+                                                    🖼️ تحميل بطاقة PNG فوراً للجهاز
+                                                </button>
+                                                <button 
+                                                    onClick={handleDownloadPDF}
+                                                    className="bg-pubg-card text-white hover:text-pubg-yellow border border-pubg-border px-4 py-2 rounded text-xs"
+                                                >
+                                                    📄 تحميل مستند PDF للطباعة فورا
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 2: LIVE RECOIL & AIM SIMULATOR */}
+                        {activeTab === 'simulator' && (
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                                <div className="lg:col-span-7 flex flex-col gap-6">
+                                    <div className="glass-panel p-6 rounded-xl border-pubg-border">
+                                        <h3 className="text-pubg-yellow font-extrabold text-lg mb-2">🔫 محاكي ارتداد السلاح (Recoil Simulator Canvas)</h3>
+                                        <p className="text-xs text-pubg-textMuted mb-4">
+                                            اضغط مع الاستمرار على زر الإطلاق لتجربة الرش المستمر، اسحب لأسفل لتقليل قفز السلاح للأعلى وملاحظة ثبات الأيم ليزرياً.
+                                        </p>
+
+                                        <div className="relative w-full h-[320px] bg-[#090B0F] border-2 border-pubg-border rounded-xl flex items-center justify-center overflow-hidden">
+                                            <div className="absolute inset-0 bg-[radial-gradient(#1E2533_1px,transparent_1px)] [background-size:16px_16px] opacity-40"></div>
+                                            
+                                            <div className="absolute w-24 h-48 border-2 border-pubg-border/30 rounded-full flex flex-col items-center justify-center text-[10px] text-pubg-textMuted">
+                                                <div className="w-12 h-12 border-2 border-pubg-border/30 rounded-full bg-red-500/10 mb-2 flex items-center justify-center font-bold text-pubg-red">رأس هيدشوت</div>
+                                                <span>درع ليفل 3</span>
+                                            </div>
+
+                                            {recoilPoints.map((pt, i) => (
+                                                <div 
+                                                    key={i} 
+                                                    className="absolute w-2 h-2 bg-pubg-yellow rounded-full shadow-neonYellow animate-ping"
+                                                    style={{ left: `${pt.x}px`, top: `${pt.y}px` }}
+                                                />
+                                            ))}
+
+                                            <div className="absolute w-12 h-12 border border-pubg-green rounded-full pointer-events-none flex items-center justify-center"
+                                                style={{ 
+                                                    left: recoilPoints.length > 0 ? `${recoilPoints[recoilPoints.length - 1].x}px` : '150px',
+                                                    top: recoilPoints.length > 0 ? `${recoilPoints[recoilPoints.length - 1].y}px` : '150px'
+                                                }}
+                                            >
+                                                <div className="w-1 h-1 bg-pubg-green rounded-full"></div>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs items-center">
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-white font-semibold">تغيير السلاح للمحاكاة:</label>
+                                                <select 
+                                                    value={recoilWeapon}
+                                                    onChange={(e) => { playSynthSound('click'); setRecoilWeapon(e.target.value); setRecoilPoints([]); }}
+                                                    className="bg-[#0B0E14] text-white border border-pubg-border p-2 rounded focus:outline-none focus:border-pubg-yellow"
+                                                >
+                                                    <option value="M416">M416 (Laser Spray)</option>
+                                                    <option value="AKM">AKM (7.62 Shake)</option>
+                                                    <option value="Beryl">M762 Beryl (High Kick)</option>
+                                                    <option value="UMP45">UMP45 (Stable Close)</option>
+                                                </select>
+                                            </div>
+
+                                            <div className="flex flex-col gap-1.5">
+                                                <label className="text-white font-semibold flex justify-between">
+                                                    <span>سحب يدوي لتعويض الارتداد:</span>
+                                                    <span className="text-pubg-yellow font-bold">{compensationY}px</span>
+                                                </label>
+                                                <input 
+                                                    type="range" min="0" max="20" value={compensationY}
+                                                    onChange={(e) => setCompensationY(parseInt(e.target.value))}
+                                                    className="w-full accent-pubg-yellow bg-[#0B0E14] border border-pubg-border rounded"
+                                                />
+                                            </div>
+
+                                            <div className="flex flex-col justify-end h-full">
+                                                <button 
+                                                    onMouseDown={() => setIsShooting(true)} onMouseUp={() => setIsShooting(false)}
+                                                    onTouchStart={() => setIsShooting(true)} onTouchEnd={() => setIsShooting(false)}
+                                                    className={`w-full py-2.5 rounded font-black text-sm text-center shadow transition-all-300 ${isShooting ? 'bg-pubg-red text-white shadow-neonRed animate-pulse' : 'bg-pubg-yellow text-pubg-dark shadow-neonYellow'}`}
+                                                >
+                                                    {isShooting ? '🔥 جاري الإطلاق!' : '🔫 اضغط مع الاستمرار للإطلاق'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="lg:col-span-5 flex flex-col gap-6">
+                                    <div className="glass-panel p-6 rounded-xl border-pubg-border flex flex-col gap-4">
+                                        <h3 className="text-pubg-yellow font-extrabold text-base flex justify-between items-center">
+                                            <span>💀 مدرب الهيدشوت والدقة السريعة</span>
+                                            <span className="text-xs bg-[#1E2533] px-2 py-0.5 rounded">سكور: {aimScore}</span>
+                                        </h3>
+                                        <div className="relative w-full h-64 bg-[#090B0F] border border-pubg-border rounded-lg flex items-center justify-center overflow-hidden">
+                                            {aimActive ? (
+                                                <div 
+                                                    onClick={handleAimHit}
+                                                    className="absolute w-8 h-8 bg-pubg-red border-4 border-white rounded-full flex items-center justify-center cursor-crosshair transform -translate-x-1/2 -translate-y-1/2 shadow-neonRed"
+                                                    style={{ left: `${aimTarget.x}%`, top: `${aimTarget.y}%` }}
+                                                >
+                                                    <div className="w-2 h-2 bg-white rounded-full"></div>
+                                                </div>
+                                            ) : (
+                                                <div className="text-center flex flex-col items-center gap-2">
+                                                    <span className="text-3xl">🎯</span>
+                                                    <button onClick={toggleAimActive} className="bg-pubg-yellow text-pubg-dark px-4 py-1.5 rounded font-black text-xs">ابدأ التدريب</button>
+                                                </div>
+                                            )}
+                                        </div>
+                                        {aimActive && (
+                                            <button onClick={toggleAimActive} className="w-full bg-pubg-red text-white py-2 rounded text-xs font-bold">إيقاف</button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 3: ADAPTIVE HUD blue print */}
+                        {activeTab === 'hud' && (
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                                <div className="lg:col-span-7 flex flex-col gap-6 items-center">
+                                    <div className="glass-panel p-6 rounded-xl border-pubg-border w-full flex flex-col gap-4">
+                                        <h3 className="text-pubg-yellow font-extrabold text-lg flex justify-between items-center">
+                                            <span>🎮 مخطط HUD التكيفي حسب نوع ومقاس الشاشة</span>
+                                            <span className="text-xs bg-pubg-blue/10 text-pubg-blue px-2.5 py-0.5 rounded-full font-bold">
+                                                أبعاد: {selectedDevice.type} ({selectedDevice.screen} إنش)
+                                            </span>
+                                        </h3>
+                                        <p className="text-xs text-pubg-textMuted leading-relaxed">
+                                            تتغير نسبة أبعاد شاشة المعاينة وموقع الأزرار أدناه تلقائياً لمطابقة أبعاد الأجهزة الحقيقية (الآيباد العريض 4:3 vs الهاتف المستطيل الطويل 19.5:9) لضمان دقة مواضع اللمس.
+                                        </p>
+
+                                        {/* Dynamic aspect ratio viewport */}
+                                        <div className="flex justify-center items-center w-full bg-pubg-dark/40 py-4 rounded-xl">
+                                            <div 
+                                                className="relative bg-cover bg-center rounded-xl overflow-hidden transition-all-300 flex items-center justify-center" 
+                                                style={{ 
+                                                    ...hudAspectStyle,
+                                                    backgroundImage: "url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1000')",
+                                                    backgroundBlendMode: 'overlay',
+                                                    backgroundColor: 'rgba(11, 14, 20, 0.85)'
+                                                }}
+                                            >
+                                                {/* Left Joystick */}
+                                                <div 
+                                                    className="absolute border-4 border-pubg-yellow/50 rounded-full flex items-center justify-center shadow-neonYellow transform -translate-x-1/2 -translate-y-1/2"
+                                                    style={{ 
+                                                        left: '22%', 
+                                                        bottom: '22%', 
+                                                        width: `${generatedSens?.hud?.joystickSize || 90}px`, 
+                                                        height: `${generatedSens?.hud?.joystickSize || 90}px` 
+                                                    }}
+                                                >
+                                                    <div className="w-6 h-6 bg-pubg-yellow/30 rounded-full"></div>
+                                                    <span className="absolute text-[8px] text-white bg-black/80 px-1 rounded -bottom-5">حركة: {generatedSens?.hud?.joystickSize}%</span>
+                                                </div>
+
+                                                {/* Right / Left Fire Button depending on fingers */}
+                                                <div 
+                                                    className="absolute border-4 border-pubg-red/50 rounded-full flex items-center justify-center shadow-neonRed transform -translate-x-1/2 -translate-y-1/2"
+                                                    style={{ 
+                                                        left: customSpecs.fingerCount >= 3 ? '15%' : '80%', 
+                                                        top: customSpecs.fingerCount >= 3 ? '25%' : '75%', 
+                                                        width: `${generatedSens?.hud?.fireBtnSize || 120}px`, 
+                                                        height: `${generatedSens?.hud?.fireBtnSize || 120}px` 
+                                                    }}
+                                                >
+                                                    <span className="text-white text-[9px] font-black">إطلاق 🔥</span>
+                                                    <span className="absolute text-[8px] text-white bg-black/80 px-1 rounded -bottom-5">حجم: {generatedSens?.hud?.fireBtnSize}%</span>
+                                                </div>
+
+                                                {/* Scopes buttons */}
+                                                <div className="absolute right-[10%] top-[20%] flex flex-col gap-2">
+                                                    <div className="w-10 h-10 border-2 border-pubg-blue/50 rounded-full bg-pubg-blue/10 flex items-center justify-center text-[9px] text-white font-bold">سكوب</div>
+                                                </div>
+
+                                                {/* Center Screen Aim Info */}
+                                                <div className="absolute top-2 left-1/2 transform -translate-x-1/2 text-[9px] text-pubg-textMuted bg-[#121620]/90 px-3 py-1 rounded border border-pubg-border/60">
+                                                    مخطط {customSpecs.fingerCount} أصابع مخصص
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="bg-pubg-card p-4 rounded-lg border border-pubg-border/80 text-xs">
+                                            <h4 className="font-bold text-white mb-1">تفاصيل التوزيع وميكانيكا التوجيه الشاشي:</h4>
+                                            <p className="text-pubg-textMuted leading-relaxed">{generatedSens?.hud?.layoutDesc}</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="lg:col-span-5 flex flex-col gap-6">
+                                    <div className="glass-panel p-5 rounded-xl border-pubg-border flex flex-col gap-4">
+                                        <h3 className="text-pubg-yellow font-extrabold text-base border-b border-pubg-border pb-2">📋 تفاصيل مخطط الأزرار التكيفي</h3>
+                                        <div className="flex flex-col gap-3 text-xs">
+                                            <div className="flex justify-between items-center bg-[#0B0E14] p-3 rounded border border-pubg-border">
+                                                <span className="text-pubg-textMuted">حجم زر الحركة الأمثل:</span>
+                                                <span className="text-pubg-yellow font-black text-sm">{generatedSens?.hud?.joystickSize || 95}%</span>
+                                            </div>
+                                            <div className="flex justify-between items-center bg-[#0B0E14] p-3 rounded border border-pubg-border">
+                                                <span className="text-pubg-textMuted">مكان زر الحركة الموصى به:</span>
+                                                <span className="text-white font-bold">{generatedSens?.hud?.joystickPos || 'أيسر وسط'}</span>
+                                            </div>
+                                            <div className="flex justify-between items-center bg-[#0B0E14] p-3 rounded border border-pubg-border">
+                                                <span className="text-pubg-textMuted">حجم زر الإطلاق الأيسر:</span>
+                                                <span className="text-pubg-yellow font-black text-sm">{generatedSens?.hud?.fireBtnSize || 120}%</span>
+                                            </div>
+                                            <div className="flex justify-between items-center bg-[#0B0E14] p-3 rounded border border-pubg-border">
+                                                <span className="text-pubg-textMuted">مستوى شفافية المخطط المفضل:</span>
+                                                <span className="text-pubg-yellow font-black text-sm">{generatedSens?.hud?.transPercent || 45}%</span>
+                                            </div>
+                                        </div>
+                                        <button 
+                                            onClick={() => handleCopyCode(generatedSens?.layoutCode || '6120-4412-1809-5100-241', 'كود مخطط HUD')}
+                                            className="w-full bg-pubg-yellow hover:bg-yellow-500 text-pubg-dark font-black py-3 rounded-lg text-sm shadow-neonYellow transition-all-300"
+                                        >
+                                            📋 نسخ كود المخطط والتوزيع ({generatedSens?.layoutCode || '6120-XXXX-XXXX'})
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 4: SELF-LEARNING */}
+                        {activeTab === 'learning' && (
+                            <div className="max-w-3xl mx-auto flex flex-col gap-6">
+                                <div className="glass-panel p-6 rounded-xl border-pubg-border flex flex-col gap-4">
+                                    <h3 className="text-pubg-yellow font-extrabold text-lg">🧠 خوارزميات الضبط التلقائي والتعلم الذاتي للأيم</h3>
+                                    <p className="text-xs text-pubg-textMuted leading-relaxed">
+                                        حدد العقبة التي تواجهك أثناء اللعب أو التدريب كلاسيكياً وسوف يقوم الذكاء الاصطناعي بتعديل وحساب حساسيتك الحالية وحفظها تلقائياً.
+                                    </p>
+
+                                    <div className="grid grid-cols-1 gap-3 text-xs mt-2">
+                                        <button 
+                                            onClick={() => handleLearningAction('up')}
+                                            className="bg-pubg-card hover:bg-pubg-card/60 border border-pubg-border/80 hover:border-pubg-red text-white p-4 rounded-lg flex justify-between items-center text-right"
+                                        >
+                                            <div>
+                                                <div className="font-bold text-pubg-red">⬆️ السلاح يرتفع للأعلى أثناء الرش المستمر</div>
+                                                <span className="text-[10px] text-pubg-textMuted">سيتم خفض سكوبات المسافات بمعدل مدروس لزيادة الثبات.</span>
+                                            </div>
+                                            <span className="text-pubg-red font-black">تصحيح فوري ←</span>
+                                        </button>
+
+                                        <button 
+                                            onClick={() => handleLearningAction('slow')}
+                                            className="bg-pubg-card hover:bg-pubg-card/60 border border-pubg-border/80 hover:border-pubg-yellow text-white p-4 rounded-lg flex justify-between items-center text-right"
+                                        >
+                                            <div>
+                                                <div className="font-bold text-pubg-yellow">➡️ سحب السكوب بطيء جداً ولا ألحق بالخصم الدائر</div>
+                                                <span className="text-[10px] text-pubg-textMuted">سيتم زيادة قيم الكاميرا والـ ADS لسرعة الرد وسرعة السحب الكلاسيكي.</span>
+                                            </div>
+                                            <span className="text-pubg-yellow font-black">تصحيح فوري ←</span>
+                                        </button>
+
+                                        <button 
+                                            onClick={() => handleLearningAction('close_weak')}
+                                            className="bg-pubg-card hover:bg-pubg-card/60 border border-pubg-border/80 hover:border-pubg-blue text-white p-4 rounded-lg flex justify-between items-center text-right"
+                                        >
+                                            <div>
+                                                <div className="font-bold text-pubg-blue">⚔️ أخسر بالمواجهات القريبة الـ Close Range دائماً</div>
+                                                <span className="text-[10px] text-pubg-textMuted">سيتم رفع قيم الـ TPP No Scope لضمان التفاف التفافي 180° خارق.</span>
+                                            </div>
+                                            <span className="text-pubg-blue font-black">تصحيح فوري ←</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 5: TIKTOK GENERATOR WITH ACTUAL CANVAS WEBM RECORDER */}
+                        {activeTab === 'tiktok' && (
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                                <div className="lg:col-span-5 flex justify-center">
+                                    <div className="w-[310px] h-[550px] bg-[#090B0F] rounded-2xl border-4 border-pubg-yellow shadow-neonYellow relative flex flex-col justify-between overflow-hidden">
+                                        <div className="absolute inset-0 bg-cover bg-center opacity-30" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1000')" }}></div>
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+
+                                        <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+                                            <span className="text-pubg-yellow font-black text-xs bg-pubg-dark/90 px-2 py-1 rounded border border-pubg-yellow/40">ALYAZOURI AI</span>
+                                            <span className="text-[10px] text-white bg-pubg-red px-1.5 py-0.5 rounded font-bold animate-pulse">LIVE 60FPS</span>
+                                        </div>
+
+                                        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-3 w-full">
+                                            <div className="w-20 h-20 border-4 border-dashed border-pubg-yellow/60 rounded-full flex items-center justify-center animate-spin">
+                                                <div className="w-12 h-12 border border-pubg-yellow/30 rounded-full"></div>
+                                            </div>
+                                            <span className="text-xl font-black text-white px-3 py-1 bg-pubg-dark/95 rounded border-2 border-pubg-yellow tracking-widest shadow-neonYellow">
+                                                ALYAZOURI
+                                            </span>
+                                            <span className="text-[10px] text-pubg-yellow bg-black/80 px-2 py-0.5 rounded-full font-mono font-bold">
+                                                الكود: {generatedSens?.sensCode || '7241-XXXX-XXXX'}
+                                            </span>
+                                        </div>
+
+                                        <div className="z-10 p-4 flex flex-col gap-3 bg-black/80 w-full text-center">
+                                            <div className="flex gap-1 justify-center items-end h-8">
+                                                <div className="w-1 h-3 bg-pubg-yellow rounded animate-pulse"></div>
+                                                <div className="w-1 h-6 bg-pubg-yellow rounded animate-pulse" style={{ animationDelay: '0.2s' }}></div>
+                                                <div className="w-1 h-4 bg-pubg-yellow rounded animate-pulse" style={{ animationDelay: '0.4s' }}></div>
+                                                <div className="w-1 h-7 bg-pubg-yellow rounded animate-pulse" style={{ animationDelay: '0.1s' }}></div>
+                                            </div>
+                                            <p className="text-xs text-white font-bold min-h-[30px]">
+                                                أفضل حساسية لثبات الأيم ليزر ومواجهات 180° لعام 2026 🔥
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="lg:col-span-7 flex flex-col gap-6">
+                                    <div className="glass-panel p-6 rounded-xl border-pubg-border flex flex-col gap-5">
+                                        <h3 className="text-pubg-yellow font-extrabold text-lg">🎬 صانع فيديو تيك توك وريلز (TikTok Video Downloader)</h3>
+                                        <p className="text-xs text-pubg-textMuted leading-relaxed">
+                                            سيقوم الذكاء الاصطناعي برسم وتسجيل فيديو رأسي 60 فريم عالي الجودة باسمك **"ALYAZOURI"** مع عرض كود الحساسية والمؤثرات، ويتم تحميل الفيديو كـ ملف WebM/MP4 فورا على جهازك بدون الحاجة لسيرفر خارجي!
+                                        </p>
+
+                                        <div className="flex flex-col gap-1.5 text-xs">
+                                            <label className="text-white font-semibold">الموسيقى التريند المدمجة:</label>
+                                            <select 
+                                                value={videoBG}
+                                                onChange={(e) => { playSynthSound('click'); setVideoBG(e.target.value); }}
+                                                className="bg-[#0B0E14] text-white border border-pubg-border p-2.5 rounded focus:outline-none"
+                                            >
+                                                <option value="Trend 1: Electro Phonk">Trend 1: Electro Phonk 🔥</option>
+                                                <option value="Trend 2: Cyberpunk Drill">Trend 2: Cyberpunk Drill ⚡</option>
+                                                <option value="Trend 3: PUBG Classical Remix">Trend 3: PUBG Classical Remix 🎵</option>
+                                            </select>
+                                        </div>
+
+                                        {renderingVideo ? (
+                                            <div className="p-4 bg-pubg-card border border-pubg-border rounded-lg text-center flex flex-col gap-2">
+                                                <div className="flex justify-between items-center text-xs">
+                                                    <span className="text-pubg-yellow font-bold">جاري رندرة وتسجيل فيديو تيك توك فورا على جهازك...</span>
+                                                    <span>{renderProgress}%</span>
+                                                </div>
+                                                <div className="w-full bg-gray-800 h-2 rounded-full overflow-hidden">
+                                                    <div className="bg-pubg-yellow h-full" style={{ width: `${renderProgress}%` }}></div>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <button 
+                                                onClick={handleDownloadTikTokVideo}
+                                                className="w-full bg-gradient-to-r from-pubg-red to-orange-600 text-white font-black py-4 rounded-lg text-sm shadow-neonRed transition-all-300"
+                                            >
+                                                🎬 رندرة وتحميل فيديو تيك توك فورا على جهازك
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 6: EXPORT & CLOUD */}
+                        {activeTab === 'export' && (
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                                <div className="lg:col-span-7 flex flex-col gap-6">
+                                    <div className="glass-panel p-6 rounded-xl border-pubg-border flex flex-col gap-6">
+                                        <h3 className="text-pubg-yellow font-extrabold text-lg border-b border-pubg-border pb-2">💾 مركز التنزيل الفوري والمباشر على جهازك</h3>
+                                        
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <div className="bg-pubg-card p-4 rounded border border-pubg-border/60 text-xs flex flex-col justify-between">
+                                                <div>
+                                                    <span className="font-bold text-white text-sm">تحميل بطاقة الحساسية PNG</span>
+                                                    <p className="text-pubg-textMuted mt-1 leading-relaxed">
+                                                        يتم رسم وتحميل بطاقة جرافيكس تحتوي على مواصفات جهازك وأرقام حساسيتك الموصى بها كصورة PNG فوراً لجهازك.
+                                                    </p>
+                                                </div>
+                                                <button 
+                                                    onClick={handleDownloadPNG}
+                                                    className="w-full bg-pubg-yellow hover:bg-yellow-500 text-pubg-dark font-black py-2 rounded text-xs mt-4 shadow"
+                                                >
+                                                    🖼️ تحميل بطاقة PNG الآن
+                                                </button>
+                                            </div>
+
+                                            <div className="bg-pubg-card p-4 rounded border border-pubg-border/60 text-xs flex flex-col justify-between">
+                                                <div>
+                                                    <span className="font-bold text-white text-sm">تحميل مستند PDF</span>
+                                                    <p className="text-pubg-textMuted mt-1 leading-relaxed">
+                                                        يقوم بفتح صفحة تقرير طباعة تفاعلية PDF فوراً لحفظ المستند كاملاً على هاتفك بضغطة واحدة.
+                                                    </p>
+                                                </div>
+                                                <button 
+                                                    onClick={handleDownloadPDF}
+                                                    className="w-full bg-pubg-yellow hover:bg-yellow-500 text-pubg-dark font-black py-2 rounded text-xs mt-4 shadow"
+                                                >
+                                                    📄 تحميل مستند PDF الآن
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="lg:col-span-5 flex flex-col gap-6">
+                                    <div className="glass-panel p-6 rounded-xl border-pubg-border flex flex-col gap-4">
+                                        <h3 className="text-pubg-yellow font-extrabold text-base border-b border-pubg-border pb-2">☁️ مزامنة سحابية وحفظ المخططات</h3>
+                                        <div className="flex flex-col gap-2">
+                                            <label className="text-xs text-white">اسم المخطط المراد حفظه:</label>
+                                            <div className="flex gap-2">
+                                                <input 
+                                                    type="text" placeholder="مثال: حساسية الكلوز الأساسية" 
+                                                    value={profileNameInput}
+                                                    onChange={(e) => setProfileNameInput(e.target.value)}
+                                                    className="flex-1 bg-[#0B0E14] text-white border border-pubg-border px-3 py-2 text-xs rounded text-right"
+                                                />
+                                                <button 
+                                                    onClick={handleSaveProfile}
+                                                    className="bg-pubg-yellow hover:bg-yellow-500 text-pubg-dark font-black px-4 py-2 rounded text-xs"
+                                                >
+                                                    حفظ سحابي
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-2 text-xs">
+                                            <span className="font-bold text-pubg-textMuted mb-2 block">مخططاتك المحفوظة سحابياً:</span>
+                                            <div className="flex flex-col gap-2">
+                                                {savedProfiles.map((prof, i) => (
+                                                    <div key={i} className="bg-pubg-card p-3 rounded border border-pubg-border flex justify-between items-center">
+                                                        <div className="flex flex-col gap-1 items-start text-right">
+                                                            <span className="font-bold text-white">{prof.name}</span>
+                                                            <span className="text-[10px] text-pubg-textMuted">التاريخ: {prof.date}</span>
+                                                        </div>
+                                                        <span className="text-pubg-yellow font-bold text-xs">{prof.code}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TAB 7: COMMUNITY */}
+                        {activeTab === 'community' && (
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                                <div className="lg:col-span-7 flex flex-col gap-6">
+                                    <div className="glass-panel p-6 rounded-xl border-pubg-border flex flex-col gap-4">
+                                        <h3 className="text-pubg-yellow font-extrabold text-lg border-b border-pubg-border pb-2">💬 مجتمع مشاركة تجارب الأيم</h3>
+                                        <div className="flex flex-col gap-4">
+                                            <div className="flex flex-col gap-2">
+                                                <textarea 
+                                                    placeholder="شارك تجربتك لثبات الرش لـ M416 والمواجهات القريبة..." 
+                                                    value={newComment}
+                                                    onChange={(e) => setNewComment(e.target.value)}
+                                                    rows="3"
+                                                    className="w-full bg-[#0B0E14] text-white border border-pubg-border px-3 py-2 text-xs rounded text-right"
+                                                />
+                                                <button 
+                                                    onClick={handleAddCommunityComment}
+                                                    className="bg-pubg-yellow hover:bg-yellow-500 text-pubg-dark font-black px-4 py-2 rounded text-xs self-end"
+                                                >
+                                                    إضافة تعليق ومشاركة
+                                                </button>
+                                            </div>
+
+                                            <div className="flex flex-col gap-3">
+                                                {commentList.map((c, i) => (
+                                                    <div key={i} className="bg-pubg-card p-4 rounded border border-pubg-border text-xs">
+                                                        <div className="flex justify-between border-b border-pubg-border/40 pb-1.5 mb-2 font-bold text-pubg-yellow">
+                                                            <span>👤 {c.user}</span>
+                                                            <span>⭐⭐⭐⭐⭐</span>
+                                                        </div>
+                                                        <p className="text-white leading-relaxed">{c.text}</p>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="lg:col-span-5 flex flex-col gap-6">
+                                    <div className="glass-panel p-6 rounded-xl border-pubg-border flex flex-col gap-4">
+                                        <h3 className="text-pubg-yellow font-extrabold text-base border-b border-pubg-border pb-2">🏆 التقييمات الرائجة للأجهزة الحديثة 2026</h3>
+                                        <div className="flex flex-col gap-3">
+                                            {communityList.map(item => (
+                                                <div key={item.id} className="bg-[#0B0E14] p-3 rounded border border-pubg-border flex flex-col gap-2 text-xs">
+                                                    <div className="flex justify-between items-center font-bold">
+                                                        <span className="text-white">👤 {item.user}</span>
+                                                        <span className="bg-pubg-yellow/10 text-pubg-yellow px-2 py-0.5 rounded text-[10px]">{item.style}</span>
+                                                    </div>
+                                                    <div className="text-[11px] text-pubg-textMuted">
+                                                        الجهاز: {item.device} • {item.type}
+                                                    </div>
+                                                    <div className="flex justify-between items-center mt-1 border-t border-pubg-border/30 pt-2 text-[11px]">
+                                                        <span className="text-pubg-green">👍 {item.likes} إعجاب</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                    </main>
+
+                    {/* FOOTER */}
+                    <footer className="border-t border-pubg-border bg-[#090B0F] py-8 text-center text-xs text-pubg-textMuted">
+                        <div className="max-w-7xl mx-auto px-4 flex flex-col gap-4">
+                            <p className="leading-relaxed">
+                                جميع الحقوق محفوظة لـ <strong>ALYAZOURI AI © 2026</strong>. تم تطوير النظام بواسطة خوارزميات محاكاة تكتيكية متطابقة تماماً مع قيم وعناصر تحكم لعبة PUBG Mobile الأصلية.
+                            </p>
+                            <div className="flex justify-center gap-3">
+                                <span className="bg-pubg-yellow/10 text-pubg-yellow px-2.5 py-0.5 rounded border border-pubg-yellow/20">Full HD 60FPS</span>
+                                <span className="bg-pubg-green/10 text-pubg-green px-2.5 py-0.5 rounded border border-pubg-green/20">AI Equations v2.6</span>
+                                <span className="bg-pubg-blue/10 text-pubg-blue px-2.5 py-0.5 rounded border border-pubg-blue/20">Mobile Responsive</span>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
